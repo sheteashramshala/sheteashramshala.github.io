@@ -15,7 +15,7 @@ function friendlyError(err) {
   if (/Invalid login credentials/i.test(msg)) return new Error('ईमेल किंवा पासवर्ड चुकीचा आहे. / Wrong email or password.');
   if (/already registered|already been registered|User already exists/i.test(msg)) return new Error('या ईमेलचे खाते आधीच आहे. लॉगिन करा. / An account with this email already exists: please log in.');
   if (/Signups not allowed|signup.*disabled/i.test(msg)) return new Error('नवीन खाती सध्या बंद आहेत. मुख्याध्यापकांशी संपर्क साधा. / New accounts are switched off: ask the headmaster.');
-  if (/Password should|weak password|password.*(characters|contain)/i.test(msg)) return new Error('पासवर्डमध्ये किमान १० अक्षरे हवीत: लहान अक्षर (a-z), मोठे अक्षर (A-Z), अंक (0-9) व चिन्ह (उदा. @ # ! $) प्रत्येकी किमान एक. उदा. Shala@2026x / Use 10+ characters with a small letter, a capital letter, a number and a symbol, e.g. Shala@2026x');
+  if (/Password should|weak password|password.*(characters|contain)/i.test(msg)) return new Error('पासवर्डमध्ये किमान ६ अक्षरे हवीत: लहान अक्षर (a-z), मोठे अक्षर (A-Z), अंक (0-9) व चिन्ह (उदा. @ # ! $) प्रत्येकी किमान एक. उदा. Shala@26 / Use 6+ characters with a small letter, a capital letter, a number and a symbol, e.g. Shala@26');
   if (/at least one admin/i.test(msg)) return new Error('किमान एक मुख्याध्यापक (admin) असणे आवश्यक आहे. / At least one admin is needed.');
   if (/cannot remove yourself/i.test(msg)) return new Error('तुम्ही स्वतःला काढू शकत नाही. / You cannot remove yourself.');
   if (/Email not confirmed/i.test(msg)) return new Error('हे खाते अजून पुष्टी (confirm) केलेले नाही. Supabase मध्ये Authentication → Users मध्ये हा user उघडून Confirm करा. / This account is not confirmed yet: confirm the user in Supabase → Authentication → Users.');
