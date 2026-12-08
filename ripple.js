@@ -120,7 +120,7 @@
     const h = s.querySelector('h2') || s.querySelector('.container');
     const sr = s.getBoundingClientRect(), hr = h.getBoundingClientRect();
     const x = hr.left - sr.left + Math.min(hr.width, 60), y = hr.top - sr.top + hr.height / 2;
-    const R = Math.hypot(Math.max(x, sr.width - x), Math.max(y, sr.height - y)) + 40;
+    const R = Math.hypot(Math.max(x, sr.width - x), Math.max(y, sr.height - y)) + 120;   // wide enough to include the wave edges
     s.classList.remove('rp-wait');
     if (printing.matches) return;
     s.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${R}px at ${x}px ${y}px)` }],

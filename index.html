@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Noto+Serif:wght@500;600&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="images/logo-160.png" />
-  <link rel="stylesheet" href="styles.css?v=20261208212325" />
+  <link rel="stylesheet" href="styles.css?v=20261208214844" />
 </head>
 <body>
   <!--
@@ -96,26 +96,19 @@
           </div>
         </div>
 
-        <!-- The school's photo, seen through rounded bars. Staff upload it under "शाळेची इमारत". -->
+        <!-- A flowing wave edge; the school's photo shows inside it once staff upload one under "शाळेची इमारत". -->
         <div class="scene" aria-hidden="true">
-          <svg class="pills" viewBox="0 0 640 600" preserveAspectRatio="xMidYMid meet">
+          <svg class="flow" viewBox="0 0 800 700" preserveAspectRatio="none">
             <defs>
-              <clipPath id="pill-mask">
-                <rect x="0" y="170" width="92" height="300" rx="46"/>
-                <rect x="112" y="30" width="210" height="540" rx="105"/>
-                <rect x="342" y="90" width="160" height="440" rx="80"/>
-                <rect x="522" y="200" width="92" height="260" rx="46"/>
-              </clipPath>
+              <clipPath id="flow-mask"><path d="M190 0C80 110 300 220 170 350C50 470 260 570 140 700H800V0Z"/></clipPath>
+              <linearGradient id="flow-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d1650"/><stop offset="1" stop-color="#2b0720"/></linearGradient>
             </defs>
-            <g class="pills-blank">
-              <rect class="p1" x="0" y="170" width="92" height="300" rx="46"/>
-              <rect class="p2" x="112" y="30" width="210" height="540" rx="105"/>
-              <rect class="p3" x="342" y="90" width="160" height="440" rx="80"/>
-              <rect class="p4" x="522" y="200" width="92" height="260" rx="46"/>
-              <image href="images/logo-512.png" x="147" y="230" width="140" height="140"/>
-            </g>
-            <image class="pills-photo" x="0" y="0" width="640" height="600" preserveAspectRatio="xMidYMid slice" clip-path="url(#pill-mask)"/>
+            <path class="f1" d="M130 0C20 110 240 220 110 350C-10 470 200 570 80 700H800V0Z"/>
+            <path class="f2" d="M160 0C50 110 270 220 140 350C20 470 230 570 110 700H800V0Z"/>
+            <path class="f3" d="M190 0C80 110 300 220 170 350C50 470 260 570 140 700H800V0Z"/>
+            <image class="pills-photo" x="0" y="0" width="800" height="700" preserveAspectRatio="xMidYMid slice" clip-path="url(#flow-mask)"/>
           </svg>
+        </div>
         </div>
       </div>
       <div class="container">
@@ -370,7 +363,7 @@
     <img alt="" /><p class="lb-cap"></p>
     <button class="lb-nav lb-next" type="button" aria-label="Next">›</button>
   </dialog>
-  <script src="script.js?v=20261208212325"></script>
-  <script src="ripple.js?v=20261208212325"></script>
+  <script src="script.js?v=20261208214844"></script>
+  <script src="ripple.js?v=20261208214844"></script>
 </body>
 </html>
