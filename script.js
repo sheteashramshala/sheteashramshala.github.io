@@ -167,23 +167,18 @@ async function loadSiteContent() {
     const urls = await Promise.all(gallery.map(g => fileUrl(g.file_path)));
     gallery.forEach((g, i) => { g.url = urls[i]; g.section ||= 'activities'; });
 
-    // The newest photo in "शाळेची इमारत" replaces the drawing at the top of the page.
+    // The newest large landscape photo in "शाळेची इमारत" shows through the rounded bars at the top,
+    // with a faded copy behind the title. Small or tall pictures are skipped: they would look blurry.
     const heroPhoto = gallery.find(g => g.section === 'building');
-    const scene = document.querySelector('.hero .scene');
-    if (heroPhoto && scene) {
-      const img = new Image();
-      img.className = 'scene-photo';
-      img.alt = heroPhoto.caption_mr || 'शाळेची इमारत';
-      img.decoding = 'async';
-      // Only a large landscape photo replaces the drawing; small or tall pictures would look blurry or cropped.
-      img.onload = () => {
-        if (img.naturalWidth >= 1000 && img.naturalWidth / img.naturalHeight >= 1.25) {
-          document.querySelector('.hero').classList.add('has-photo');
-          document.body.classList.add('photo-top');                // white header text over the photo
-        } else img.remove();
+    if (heroPhoto) {
+      const probe = new Image();
+      probe.onload = () => {
+        if (probe.naturalWidth < 1000 || probe.naturalWidth / probe.naturalHeight < 1.25) return;
+        document.querySelector('.pills-photo')?.setAttribute('href', heroPhoto.url);
+        document.querySelector('.hero-fade')?.style.setProperty('background-image', `url("${heroPhoto.url}")`);
+        document.querySelector('.hero').classList.add('has-photo');
       };
-      img.src = heroPhoto.url;
-      scene.append(img);
+      probe.src = heroPhoto.url;
     }
     const lb = document.getElementById('lightbox');
     let current = [], pos = 0;
@@ -209,7 +204,8 @@ async function loadSiteContent() {
       box.addEventListener('click', open);
       box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     });
-    if (document.querySelector('#gallery .has-photos')) document.getElementById('gallery-note')?.remove();
+    // The campus gallery stays hidden until it has at least one photo.
+    if (document.querySelector('#gallery .has-photos')) { document.getElementById('gallery-note')?.remove(); document.getElementById('campus').hidden = false; }
     lb.querySelector('.lb-close').onclick = () => lb.close();
     lb.querySelector('.lb-prev').onclick = () => step(-1);
     lb.querySelector('.lb-next').onclick = () => step(1);

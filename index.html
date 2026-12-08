@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Noto+Serif:wght@500;600&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="images/logo-160.png" />
-  <link rel="stylesheet" href="styles.css?v=20261208211225" />
+  <link rel="stylesheet" href="styles.css?v=20261208212325" />
 </head>
 <body>
   <!--
@@ -78,23 +78,47 @@
   <main>
     <!-- ========== HERO: one large photo of the school (staff upload it under "शाळेची इमारत") ========== -->
     <section class="hero">
-      <div class="scene" aria-hidden="true"></div>
-      <div class="container hero-copy">
-        <p class="eyebrow"><span lang="mr">निवासी आश्रमशाळा · स्थापना १९९९</span><span lang="en">Residential ashram school · since 1999</span></p>
-        <h1>
-          <span lang="mr">कै. सौ. शकुंतलाबाई शेटे<br />प्राथमिक आश्रमशाळा</span>
-          <span lang="en">Late Sau. Shakuntalabai Shete Primary Ashram School</span>
-        </h1>
-        <p class="lead">
-          <span lang="mr">इयत्ता १ ली ते ७ वी. मुले व मुली येथे शिकतात, राहतात आणि घडतात.</span>
-          <span lang="en">Grades 1 to 7. Boys and girls study, live and grow here.</span>
-        </p>
-        <div class="hero-actions">
-          <a href="forms/apply.html" class="btn btn-sun"><span lang="mr">ऑनलाइन प्रवेश अर्ज</span><span lang="en">Apply online</span><svg class="i"><use href="#i-arrow"/></svg></a>
-          <a href="#contact" class="btn btn-line"><span lang="mr">संपर्क साधा</span><span lang="en">Contact us</span></a>
+      <div class="hero-fade" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span lang="mr">निवासी आश्रमशाळा · स्थापना १९९९</span><span lang="en">Residential ashram school · since 1999</span></p>
+          <h1>
+            <span lang="mr">कै. सौ. शकुंतलाबाई शेटे <em>प्राथमिक आश्रमशाळा</em></span>
+            <span lang="en">Late Sau. Shakuntalabai Shete <em>Primary Ashram School</em></span>
+          </h1>
+          <p class="lead">
+            <span lang="mr">इयत्ता १ ली ते ७ वी. अंजनगाव (खे) येथे मुले व मुली शिकतात, राहतात आणि घडतात.</span>
+            <span lang="en">Grades 1 to 7. At Anjangaon (Khe), boys and girls study, live and grow.</span>
+          </p>
+          <div class="hero-actions">
+            <a href="forms/apply.html" class="btn btn-plum"><span lang="mr">ऑनलाइन प्रवेश अर्ज</span><span lang="en">Apply online</span><svg class="i"><use href="#i-arrow"/></svg></a>
+            <a href="#contact" class="btn btn-line"><span lang="mr">संपर्क साधा</span><span lang="en">Contact us</span></a>
+          </div>
+        </div>
+
+        <!-- The school's photo, seen through rounded bars. Staff upload it under "शाळेची इमारत". -->
+        <div class="scene" aria-hidden="true">
+          <svg class="pills" viewBox="0 0 640 600" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <clipPath id="pill-mask">
+                <rect x="0" y="170" width="92" height="300" rx="46"/>
+                <rect x="112" y="30" width="210" height="540" rx="105"/>
+                <rect x="342" y="90" width="160" height="440" rx="80"/>
+                <rect x="522" y="200" width="92" height="260" rx="46"/>
+              </clipPath>
+            </defs>
+            <g class="pills-blank">
+              <rect class="p1" x="0" y="170" width="92" height="300" rx="46"/>
+              <rect class="p2" x="112" y="30" width="210" height="540" rx="105"/>
+              <rect class="p3" x="342" y="90" width="160" height="440" rx="80"/>
+              <rect class="p4" x="522" y="200" width="92" height="260" rx="46"/>
+              <image href="images/logo-512.png" x="147" y="230" width="140" height="140"/>
+            </g>
+            <image class="pills-photo" x="0" y="0" width="640" height="600" preserveAspectRatio="xMidYMid slice" clip-path="url(#pill-mask)"/>
+          </svg>
         </div>
       </div>
-      <div class="container hero-bar-wrap">
+      <div class="container">
         <ul class="hero-bar" aria-label="Key facts">
           <li><b>1999</b><span lang="mr">स्थापना</span><span lang="en">Founded</span></li>
           <li><b><span lang="mr">१ ली – ७ वी</span><span lang="en">Grades 1–7</span></b><span lang="mr">प्राथमिक व उच्च प्राथमिक</span><span lang="en">Primary &amp; upper primary</span></li>
@@ -157,7 +181,7 @@
     </section>
 
     <!-- ========== CAMPUS PHOTOS (each box shows the photos staff add to that section) ========== -->
-    <section class="section section-soft" id="campus">
+    <section class="section section-soft" id="campus" hidden>
       <div class="container sec-top">
         <p class="kicker">फोटो <i>Photos</i></p>
         <h2><span lang="mr">आमचा परिसर</span><span lang="en">Our campus</span></h2>
@@ -346,7 +370,7 @@
     <img alt="" /><p class="lb-cap"></p>
     <button class="lb-nav lb-next" type="button" aria-label="Next">›</button>
   </dialog>
-  <script src="script.js?v=20261208211225"></script>
-  <script src="ripple.js?v=20261208211225"></script>
+  <script src="script.js?v=20261208212325"></script>
+  <script src="ripple.js?v=20261208212325"></script>
 </body>
 </html>
