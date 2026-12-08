@@ -9,8 +9,8 @@
 
   // ---------- 1. Pond in the hero ----------
   const heroSection = document.querySelector('.hero');
-  const hero = document.querySelector('.hero-water') || heroSection;     // the pond itself
-  if (hero && document.createElement('canvas').getContext) {
+  const hero = document.querySelector('.hero-water');     // the pond itself (only if the page has one)
+  if (hero && heroSection && document.createElement('canvas').getContext) {
     const cv = document.createElement('canvas');
     cv.className = 'pond'; cv.setAttribute('aria-hidden', 'true');
     hero.prepend(cv);
