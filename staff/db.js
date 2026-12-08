@@ -13,6 +13,8 @@ function friendlyError(err) {
     return new Error('हा जनरल रजिस्टर क्रमांक आधीच वापरला आहे. / This GR number is already used.');
   }
   if (/Invalid login credentials/i.test(msg)) return new Error('ईमेल किंवा पासवर्ड चुकीचा आहे. / Wrong email or password.');
+  if (/Email not confirmed/i.test(msg)) return new Error('हे खाते अजून पुष्टी (confirm) केलेले नाही. Supabase मध्ये Authentication → Users मध्ये हा user उघडून Confirm करा. / This account is not confirmed yet: confirm the user in Supabase → Authentication → Users.');
+  if (/rate limit|too many/i.test(msg)) return new Error('खूप वेळा प्रयत्न झाले. ५ मिनिटांनी पुन्हा प्रयत्न करा. / Too many attempts, try again in 5 minutes.');
   if (/row-level security|permission denied/i.test(msg)) return new Error('ही क्रिया करण्याची परवानगी नाही. / You do not have permission to do this.');
   if (/Failed to fetch|NetworkError/i.test(msg)) return new Error('इंटरनेट जोडणी तपासा. / Check the internet connection.');
   return new Error(msg);
