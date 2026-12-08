@@ -1,7 +1,7 @@
 // Public blank admission form: built from the same field list as the staff area,
 // so a change in staff/fields.js shows up here too. No student data is loaded.
-import { SCHOOL } from '../staff/config.js?v=20261208214844';
-import { SECTIONS } from '../staff/fields.js?v=20261208214844';
+import { SCHOOL } from '../staff/config.js?v=20261208215626';
+import { SECTIONS } from '../staff/fields.js?v=20261208215626';
 
 document.querySelector('[data-print]').addEventListener('click', () => window.print());
 

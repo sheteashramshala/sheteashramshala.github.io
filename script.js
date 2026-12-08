@@ -167,15 +167,14 @@ async function loadSiteContent() {
     const urls = await Promise.all(gallery.map(g => fileUrl(g.file_path)));
     gallery.forEach((g, i) => { g.url = urls[i]; g.section ||= 'activities'; });
 
-    // The newest large landscape photo in "शाळेची इमारत" shows through the rounded bars at the top,
-    // with a faded copy behind the title. Small or tall pictures are skipped: they would look blurry.
+    // The newest large landscape photo in "शाळेची इमारत" fills the blank window at the top.
+    // Small or tall pictures are skipped: they would look blurry.
     const heroPhoto = gallery.find(g => g.section === 'building');
     if (heroPhoto) {
       const probe = new Image();
       probe.onload = () => {
         if (probe.naturalWidth < 1000 || probe.naturalWidth / probe.naturalHeight < 1.25) return;
-        document.querySelector('.pills-photo')?.setAttribute('href', heroPhoto.url);
-        document.querySelector('.hero-fade')?.style.setProperty('background-image', `url("${heroPhoto.url}")`);
+        document.querySelector('.photo-slot').style.backgroundImage = `url("${heroPhoto.url}")`;
         document.querySelector('.hero').classList.add('has-photo');
       };
       probe.src = heroPhoto.url;

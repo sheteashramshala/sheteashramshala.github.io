@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Noto+Serif:wght@500;600&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="images/logo-160.png" />
-  <link rel="stylesheet" href="styles.css?v=20261208214844" />
+  <link rel="stylesheet" href="styles.css?v=20261208215626" />
 </head>
 <body>
   <!--
@@ -78,9 +78,11 @@
   <main>
     <!-- ========== HERO: one large photo of the school (staff upload it under "शाळेची इमारत") ========== -->
     <section class="hero">
-      <div class="hero-fade" aria-hidden="true"></div>
       <div class="container hero-grid">
-        <div class="hero-copy">
+        <!-- Kept blank for the school's photo (staff upload it under "शाळेची इमारत") -->
+        <div class="photo-slot" role="img" aria-label="शाळेची इमारत / School building"></div>
+        <div class="wave-panel">
+          <div class="hero-copy">
           <p class="eyebrow"><span lang="mr">निवासी आश्रमशाळा · स्थापना १९९९</span><span lang="en">Residential ashram school · since 1999</span></p>
           <h1>
             <span lang="mr">कै. सौ. शकुंतलाबाई शेटे <em>प्राथमिक आश्रमशाळा</em></span>
@@ -91,34 +93,18 @@
             <span lang="en">Grades 1 to 7. At Anjangaon (Khe), boys and girls study, live and grow.</span>
           </p>
           <div class="hero-actions">
-            <a href="forms/apply.html" class="btn btn-plum"><span lang="mr">ऑनलाइन प्रवेश अर्ज</span><span lang="en">Apply online</span><svg class="i"><use href="#i-arrow"/></svg></a>
+            <a href="forms/apply.html" class="btn btn-sun"><span lang="mr">ऑनलाइन प्रवेश अर्ज</span><span lang="en">Apply online</span><svg class="i"><use href="#i-arrow"/></svg></a>
             <a href="#contact" class="btn btn-line"><span lang="mr">संपर्क साधा</span><span lang="en">Contact us</span></a>
           </div>
+          <ul class="hero-bar" aria-label="Key facts">
+              <li><b>1999</b><span lang="mr">स्थापना</span><span lang="en">Founded</span></li>
+              <li><b><span lang="mr">१ ली – ७ वी</span><span lang="en">Grades 1–7</span></b><span lang="mr">प्राथमिक व उच्च प्राथमिक</span><span lang="en">Primary &amp; upper primary</span></li>
+              <li><b><span lang="mr">निवासी</span><span lang="en">Residential</span></b><span lang="mr">मुले व मुलींसाठी वसतिगृह</span><span lang="en">Hostel for boys &amp; girls</span></li>
+              <li><b><span lang="mr">मराठी</span><span lang="en">Marathi</span></b><span lang="mr">माध्यम</span><span lang="en">medium</span></li>
+              <li><b>VJNT</b><span lang="mr">खाजगी अनुदानित</span><span lang="en">Private aided</span></li>
+            </ul>
+          </div>
         </div>
-
-        <!-- A flowing wave edge; the school's photo shows inside it once staff upload one under "शाळेची इमारत". -->
-        <div class="scene" aria-hidden="true">
-          <svg class="flow" viewBox="0 0 800 700" preserveAspectRatio="none">
-            <defs>
-              <clipPath id="flow-mask"><path d="M190 0C80 110 300 220 170 350C50 470 260 570 140 700H800V0Z"/></clipPath>
-              <linearGradient id="flow-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7d1650"/><stop offset="1" stop-color="#2b0720"/></linearGradient>
-            </defs>
-            <path class="f1" d="M130 0C20 110 240 220 110 350C-10 470 200 570 80 700H800V0Z"/>
-            <path class="f2" d="M160 0C50 110 270 220 140 350C20 470 230 570 110 700H800V0Z"/>
-            <path class="f3" d="M190 0C80 110 300 220 170 350C50 470 260 570 140 700H800V0Z"/>
-            <image class="pills-photo" x="0" y="0" width="800" height="700" preserveAspectRatio="xMidYMid slice" clip-path="url(#flow-mask)"/>
-          </svg>
-        </div>
-        </div>
-      </div>
-      <div class="container">
-        <ul class="hero-bar" aria-label="Key facts">
-          <li><b>1999</b><span lang="mr">स्थापना</span><span lang="en">Founded</span></li>
-          <li><b><span lang="mr">१ ली – ७ वी</span><span lang="en">Grades 1–7</span></b><span lang="mr">प्राथमिक व उच्च प्राथमिक</span><span lang="en">Primary &amp; upper primary</span></li>
-          <li><b><span lang="mr">निवासी</span><span lang="en">Residential</span></b><span lang="mr">मुले व मुलींसाठी वसतिगृह</span><span lang="en">Hostel for boys &amp; girls</span></li>
-          <li><b><span lang="mr">मराठी</span><span lang="en">Marathi</span></b><span lang="mr">माध्यम</span><span lang="en">medium</span></li>
-          <li><b>VJNT</b><span lang="mr">खाजगी अनुदानित</span><span lang="en">Private aided</span></li>
-        </ul>
       </div>
     </section>
 
@@ -363,7 +349,7 @@
     <img alt="" /><p class="lb-cap"></p>
     <button class="lb-nav lb-next" type="button" aria-label="Next">›</button>
   </dialog>
-  <script src="script.js?v=20261208214844"></script>
-  <script src="ripple.js?v=20261208214844"></script>
+  <script src="script.js?v=20261208215626"></script>
+  <script src="ripple.js?v=20261208215626"></script>
 </body>
 </html>
