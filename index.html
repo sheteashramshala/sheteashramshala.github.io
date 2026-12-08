@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Noto+Serif:wght@500;600&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="images/logo-160.png" />
-  <link rel="stylesheet" href="styles.css?v=20261208220419" />
+  <link rel="stylesheet" href="styles.css?v=20261208221103" />
 </head>
 <body>
   <!--
@@ -59,6 +59,7 @@
       </a>
       <nav class="site-nav" aria-label="Main">
         <a href="#about"><span lang="mr">आमच्याबद्दल</span><span lang="en">About</span></a>
+        <a href="#campus"><span lang="mr">फोटो</span><span lang="en">Photos</span></a>
         <a href="#news"><span lang="mr">सूचना</span><span lang="en">Notices</span></a>
         <a href="#admissions"><span lang="mr">प्रवेश</span><span lang="en">Admissions</span></a>
         <a href="#contact"><span lang="mr">संपर्क</span><span lang="en">Contact</span></a>
@@ -123,15 +124,11 @@
       </div>
     </section>
 
-    <!-- ========== PHOTOS (hidden until staff upload some) ========== -->
-    <section class="section" id="campus" hidden>
-      <div class="container"><h2 class="sec-h"><span lang="mr">फोटो</span><span lang="en">Photos</span></h2><p id="gallery-note" hidden></p></div>
-      <div class="container gallery" id="gallery">
-        <figure class="g g-1" data-section="building"><svg class="i g-icon" aria-hidden="true"><use href="#i-school"/></svg><figcaption><b><span lang="mr">शाळेची इमारत</span><span lang="en">School building</span></b><svg class="i g-arr" aria-hidden="true"><use href="#i-arrow"/></svg></figcaption></figure>
-        <figure class="g g-2" data-section="classrooms"><svg class="i g-icon" aria-hidden="true"><use href="#i-board"/></svg><figcaption><b><span lang="mr">वर्ग</span><span lang="en">Classrooms</span></b><svg class="i g-arr" aria-hidden="true"><use href="#i-arrow"/></svg></figcaption></figure>
-        <figure class="g g-3" data-section="hostel"><svg class="i g-icon" aria-hidden="true"><use href="#i-bed"/></svg><figcaption><b><span lang="mr">वसतिगृह</span><span lang="en">Hostel</span></b><svg class="i g-arr" aria-hidden="true"><use href="#i-arrow"/></svg></figcaption></figure>
-        <figure class="g g-4" data-section="dining"><svg class="i g-icon" aria-hidden="true"><use href="#i-bowl"/></svg><figcaption><b><span lang="mr">भोजनगृह</span><span lang="en">Dining hall</span></b><svg class="i g-arr" aria-hidden="true"><use href="#i-arrow"/></svg></figcaption></figure>
-        <figure class="g g-5" data-section="activities"><svg class="i g-icon" aria-hidden="true"><use href="#i-ball"/></svg><figcaption><b><span lang="mr">खेळ व उपक्रम</span><span lang="en">Sports &amp; activities</span></b><svg class="i g-arr" aria-hidden="true"><use href="#i-arrow"/></svg></figcaption></figure>
+    <!-- ========== PHOTOS: the school's own photos (images/school) plus any staff upload ========== -->
+    <section class="section" id="campus">
+      <div class="container two">
+        <h2><span lang="mr">फोटो</span><span lang="en">Photos</span></h2>
+        <div class="photo-grid" id="gallery"></div>
       </div>
     </section>
 
@@ -277,6 +274,6 @@
     <img alt="" /><p class="lb-cap"></p>
     <button class="lb-nav lb-next" type="button" aria-label="Next">›</button>
   </dialog>
-  <script src="script.js?v=20261208220419"></script>
+  <script src="script.js?v=20261208221103"></script>
 </body>
 </html>

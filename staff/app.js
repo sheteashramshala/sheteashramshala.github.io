@@ -1,9 +1,9 @@
-import { db, DEMO } from './db.js?v=20261208220419';
-import { SCHOOL, EXAMS, SUBJECTS, DOC_TYPES, GRADE_BANDS, GALLERY_SECTIONS } from './config.js?v=20261208220419';
-import { SECTIONS, ALL_FIELDS, CATEGORIES, APPLY_SECTIONS } from './fields.js?v=20261208220419';
-import { isValidEmail, MESSAGES } from './validate.js?v=20261208220419';
-import { inputFor } from './inputs.js?v=20261208220419';
-import { dateInWords, gradeInWords, nextLcNo } from './dakhla.js?v=20261208220419';
+import { db, DEMO } from './db.js?v=20261208221103';
+import { SCHOOL, EXAMS, SUBJECTS, DOC_TYPES, GRADE_BANDS, GALLERY_SECTIONS } from './config.js?v=20261208221103';
+import { SECTIONS, ALL_FIELDS, CATEGORIES, APPLY_SECTIONS } from './fields.js?v=20261208221103';
+import { isValidEmail, MESSAGES } from './validate.js?v=20261208221103';
+import { inputFor } from './inputs.js?v=20261208221103';
+import { dateInWords, gradeInWords, nextLcNo } from './dakhla.js?v=20261208221103';
 
 const app = document.getElementById('app');
 const bar = document.getElementById('bar');

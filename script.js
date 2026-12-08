@@ -155,62 +155,69 @@ async function loadSiteContent() {
     const get = async (table, order = 'created_at.desc') => {
       const res = await fetch(`${config.SUPABASE_URL}/rest/v1/${table}?select=*&published=eq.true&order=${order}&limit=50`, {
         headers: { apikey: config.SUPABASE_ANON_KEY, Authorization: `Bearer ${config.SUPABASE_ANON_KEY}` },
-      });
-      return res.ok ? res.json() : [];
+      }).catch(() => null);
+      return res?.ok ? res.json() : [];
     };
     [gallery, downloads, news] = await Promise.all([get('gallery'), get('downloads'), get('news', 'news_date.desc,created_at.desc')]);
     fileUrl = async path => `${config.SUPABASE_URL}/storage/v1/object/public/public-site/${path.split('/').map(encodeURIComponent).join('/')}`;
   }
 
-  // Each box on the page shows the photos of its own section (set by staff when uploading).
-  if (gallery.length) {
-    const urls = await Promise.all(gallery.map(g => fileUrl(g.file_path)));
-    gallery.forEach((g, i) => { g.url = urls[i]; g.section ||= 'activities'; });
+  // Photos: the school's own photos (kept with the website) plus any that staff upload.
+  const SCHOOL_PHOTOS = [
+    ['building', 'शाळेची इमारत व मैदान', 'School building and ground'],
+    ['gate', 'शाळेचे प्रवेशद्वार', 'School gate'],
+    ['corridor', 'थोर व्यक्तींची चित्रे असलेला व्हरांडा', 'Corridor with portraits of great personalities'],
+    ['classroom-1', 'वर्गखोली: फळा व व्याकरण तक्ते', 'Classroom: blackboard and grammar charts'],
+    ['mural', 'शाळेतील भित्तिचित्रे', 'Wall paintings at the school'],
+    ['classroom-2', 'वर्गखोली: बाराखडी व भूमिती', 'Classroom: alphabet and geometry'],
+    ['numbers', 'अंक व पाढे तक्ते', 'Number and times tables'],
+    ['clock', 'घड्याळ व इंग्रजी अंक', 'Clock and number names'],
+    ['hall', 'शाळेतील दालन', 'A room at the school'],
+  ].map(([f, mr, en]) => ({ url: `images/school/${f}.jpg`, thumb: `images/school/${f}-sm.jpg`, caption_mr: mr, caption_en: en }));
 
-    // The newest large landscape photo in "शाळेची इमारत" fills the blank window at the top.
-    // Small or tall pictures are skipped: they would look blurry.
-    const heroPhoto = gallery.find(g => g.section === 'building');
-    if (heroPhoto) {
-      const probe = new Image();
-      probe.onload = () => {
-        if (probe.naturalWidth < 1000 || probe.naturalWidth / probe.naturalHeight < 1.25) return;
-        document.querySelector('.photo-slot').style.backgroundImage = `url("${heroPhoto.url}")`;
-        document.querySelector('.hero').classList.add('has-photo');
-      };
-      probe.src = heroPhoto.url;
-    }
-    const lb = document.getElementById('lightbox');
-    let current = [], pos = 0;
-    const show = () => {
-      const g = current[pos];
-      lb.querySelector('img').src = g.url;
-      const sec = config.GALLERY_SECTIONS.find(x => x.key === g.section) || {};
-      const cap = g.caption_mr || g.caption_en ? ` — ${bi(g.caption_mr, g.caption_en)}` : '';
-      lb.querySelector('.lb-cap').innerHTML = `${bi(sec.mr, sec.en)}${cap} <small>(${pos + 1}/${current.length})</small>`;
-      lb.querySelectorAll('.lb-nav').forEach(b => { b.hidden = current.length < 2; });
+  const urls = await Promise.all(gallery.map(g => fileUrl(g.file_path)));
+  gallery.forEach((g, i) => { g.url = g.thumb = urls[i]; });
+  const photos = [...gallery.filter(g => g.url), ...SCHOOL_PHOTOS];
+
+  // A newer building photo uploaded by staff replaces the one in the top window (large landscape only).
+  const heroPhoto = gallery.find(g => g.section === 'building' && g.url);
+  if (heroPhoto) {
+    const probe = new Image();
+    probe.onload = () => {
+      if (probe.naturalWidth < 1000 || probe.naturalWidth / probe.naturalHeight < 1.25) return;
+      document.querySelector('.photo-slot').style.backgroundImage = `url("${heroPhoto.url}")`;
     };
-    const step = d => { pos = (pos + d + current.length) % current.length; show(); };
-    document.querySelectorAll('main [data-section]').forEach(box => {
-      const photos = gallery.filter(g => g.section === box.dataset.section);
-      if (!photos.length) return;                                   // keeps the coloured box
-      box.classList.add('has-photos');
-      box.style.backgroundImage = `url("${photos[0].url}")`;
-      box.tabIndex = 0; box.setAttribute('role', 'button');
-      const cap = box.querySelector('figcaption b') || box.querySelector('figcaption');
-      if (box.closest('#gallery')) cap.insertAdjacentHTML('beforeend',
-        ` <span class="g-count">${photos.length} <span lang="mr">फोटो</span><span lang="en">${photos.length > 1 ? 'photos' : 'photo'}</span></span>`);
-      const open = () => { if (!lb.showModal) return; current = photos; pos = 0; show(); lb.showModal(); };
-      box.addEventListener('click', open);
-      box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-    });
-    // The campus gallery stays hidden until it has at least one photo.
-    if (document.querySelector('#gallery .has-photos')) { document.getElementById('gallery-note')?.remove(); document.getElementById('campus').hidden = false; }
-    lb.querySelector('.lb-close').onclick = () => lb.close();
-    lb.querySelector('.lb-prev').onclick = () => step(-1);
-    lb.querySelector('.lb-next').onclick = () => step(1);
-    lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
-    lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+    probe.src = heroPhoto.url;
   }
+
+  const grid = document.getElementById('gallery');
+  const lb = document.getElementById('lightbox');
+  let pos = 0;
+  const caption = g => {
+    if (g.caption_mr || g.caption_en) return bi(g.caption_mr, g.caption_en);
+    const sec = config.GALLERY_SECTIONS.find(x => x.key === g.section) || {};
+    return bi(sec.mr, sec.en);
+  };
+  grid.innerHTML = photos.map((g, i) => `
+    <button type="button" class="ph${i === 0 ? ' ph-big' : ''}" data-i="${i}">
+      <img src="${escHtml(g.thumb)}" alt="${escHtml(g.caption_mr || g.caption_en || '')}" loading="lazy" decoding="async">
+    </button>`).join('');
+  const show = () => {
+    const g = photos[pos];
+    lb.querySelector('img').src = g.url;
+    lb.querySelector('.lb-cap').innerHTML = `${caption(g)} <small>(${pos + 1}/${photos.length})</small>`;
+  };
+  const step = d => { pos = (pos + d + photos.length) % photos.length; show(); };
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('.ph');
+    if (!b || !lb.showModal) return;
+    pos = Number(b.dataset.i); show(); lb.showModal();
+  });
+  lb.querySelector('.lb-close').onclick = () => lb.close();
+  lb.querySelector('.lb-prev').onclick = () => step(-1);
+  lb.querySelector('.lb-next').onclick = () => step(1);
+  lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+  lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
 
   // News: newest first, at most 6, shown as cards before the fixed "important dates" cards.
   news.sort((a, b) => b.news_date.localeCompare(a.news_date));
