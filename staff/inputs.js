@@ -1,6 +1,6 @@
 // Form inputs built from the field list in fields.js. Shared by the staff
 // form and the public online admission form (forms/apply.html).
-import { MESSAGES } from './validate.js?v=20261208220110';
+import { MESSAGES } from './validate.js?v=20261208220419';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
