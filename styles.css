@@ -130,6 +130,15 @@ html[data-lang="en"] body [lang="mr"] { display: none !important; }
 .ph:hover img { transform: scale(1.04); }
 .ph:focus-visible { outline: 3px solid var(--marigold); outline-offset: 2px; }
 .ph-big { grid-column: span 2; grid-row: span 2; }
+.ph { position: relative; }
+.ph-label { position: absolute; left: .5rem; bottom: .5rem; padding: .15rem .6rem; border-radius: 999px; background: rgba(251, 246, 238, .92); color: var(--ink); font-size: .78rem; font-weight: 600; pointer-events: none; }
+.photo-tabs { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1rem; }
+.ptab { font: 600 .92rem/1 var(--sans); padding: .55rem .95rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+.ptab small { font-weight: 500; color: var(--muted); margin-left: .2rem; }
+.ptab:hover { border-color: var(--plum); }
+.ptab[aria-selected="true"] { background: var(--plum); border-color: var(--plum); color: #fff; }
+.ptab[aria-selected="true"] small { color: #f5ecdf; }
+.ph-empty { grid-column: 1 / -1; margin: 0; padding: 2.5rem 1rem; text-align: center; color: var(--muted); background: var(--soft); border-radius: 12px; }
 
 /* Notices: a simple list */
 .news-cards { display: grid; }

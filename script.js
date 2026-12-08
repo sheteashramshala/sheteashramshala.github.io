@@ -164,20 +164,33 @@ async function loadSiteContent() {
 
   // Photos: the school's own photos (kept with the website) plus any that staff upload.
   const SCHOOL_PHOTOS = [
-    ['building', 'शाळेची इमारत व मैदान', 'School building and ground'],
-    ['gate', 'शाळेचे प्रवेशद्वार', 'School gate'],
-    ['corridor', 'थोर व्यक्तींची चित्रे असलेला व्हरांडा', 'Corridor with portraits of great personalities'],
-    ['classroom-1', 'वर्गखोली: फळा व व्याकरण तक्ते', 'Classroom: blackboard and grammar charts'],
-    ['mural', 'शाळेतील भित्तिचित्रे', 'Wall paintings at the school'],
-    ['classroom-2', 'वर्गखोली: बाराखडी व भूमिती', 'Classroom: alphabet and geometry'],
-    ['numbers', 'अंक व पाढे तक्ते', 'Number and times tables'],
-    ['clock', 'घड्याळ व इंग्रजी अंक', 'Clock and number names'],
-    ['hall', 'शाळेतील दालन', 'A room at the school'],
-  ].map(([f, mr, en]) => ({ url: `images/school/${f}.jpg`, thumb: `images/school/${f}-sm.jpg`, caption_mr: mr, caption_en: en }));
+    ['building', 'building', 'शाळेची इमारत व मैदान', 'School building and ground'],
+    ['gate', 'building', 'शाळेचे प्रवेशद्वार', 'School gate'],
+    ['corridor', 'building', 'थोर व्यक्तींची चित्रे असलेला व्हरांडा', 'Corridor with portraits of great personalities'],
+    ['mural', 'building', 'शाळेतील भित्तिचित्रे', 'Wall paintings at the school'],
+    ['hall', 'building', 'शाळेतील दालन', 'A room at the school'],
+    ['classroom-1', 'classrooms', 'वर्गखोली: फळा व व्याकरण तक्ते', 'Classroom: blackboard and grammar charts'],
+    ['classroom-2', 'classrooms', 'वर्गखोली: बाराखडी व भूमिती', 'Classroom: alphabet and geometry'],
+    ['numbers', 'classrooms', 'अंक व पाढे तक्ते', 'Number and times tables'],
+    ['clock', 'classrooms', 'घड्याळ व इंग्रजी अंक', 'Clock and number names'],
+  ].map(([f, section, mr, en]) => ({ url: `images/school/${f}.jpg`, thumb: `images/school/${f}-sm.jpg`, section, caption_mr: mr, caption_en: en }));
+
+  // Tabs above the photos. 'building' is the staff upload section for the campus.
+  const TABS = [
+    ['all', 'सर्व', 'All'],
+    ['building', 'परिसर', 'Campus'],
+    ['classrooms', 'वर्गखोल्या', 'Classrooms'],
+    ['hostel', 'वसतिगृह', 'Hostel'],
+    ['dining', 'भोजनालय (मेस)', 'Dining & mess'],
+    ['washroom', 'स्वच्छतागृह', 'Washrooms'],
+    ['activities', 'खेळ व उपक्रम', 'Sports & activities'],
+  ];
 
   const urls = await Promise.all(gallery.map(g => fileUrl(g.file_path)));
   gallery.forEach((g, i) => { g.url = g.thumb = urls[i]; });
-  const photos = [...gallery.filter(g => g.url), ...SCHOOL_PHOTOS];
+  // The school building stays first; newer staff uploads come right after it.
+  const allPhotos = [SCHOOL_PHOTOS[0], ...gallery.filter(g => g.url), ...SCHOOL_PHOTOS.slice(1)];
+  let photos = allPhotos;
 
   // A newer building photo uploaded by staff replaces the one in the top window (large landscape only).
   const heroPhoto = gallery.find(g => g.section === 'building' && g.url);
@@ -198,10 +211,22 @@ async function loadSiteContent() {
     const sec = config.GALLERY_SECTIONS.find(x => x.key === g.section) || {};
     return bi(sec.mr, sec.en);
   };
-  grid.innerHTML = photos.map((g, i) => `
-    <button type="button" class="ph${i === 0 ? ' ph-big' : ''}" data-i="${i}">
+  const tabLabel = key => { const t = TABS.find(x => x[0] === key); return t ? bi(t[1], t[2]) : ''; };
+  const tabs = document.getElementById('photo-tabs');
+  const count = key => key === 'all' ? allPhotos.length : allPhotos.filter(g => g.section === key).length;
+  tabs.innerHTML = TABS.map(([key], i) => `
+    <button type="button" role="tab" class="ptab" data-tab="${key}" aria-selected="${i === 0}">${tabLabel(key)} <small>${count(key)}</small></button>`).join('');
+  const render = key => {
+    photos = key === 'all' ? allPhotos : allPhotos.filter(g => g.section === key);
+    tabs.querySelectorAll('.ptab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === key)));
+    grid.innerHTML = photos.length ? photos.map((g, i) => `
+    <button type="button" class="ph${i === 0 && photos.length > 2 ? ' ph-big' : ''}" data-i="${i}">
       <img src="${escHtml(g.thumb)}" alt="${escHtml(g.caption_mr || g.caption_en || '')}" loading="lazy" decoding="async">
-    </button>`).join('');
+      <span class="ph-label">${tabLabel(g.section) || caption(g)}</span>
+    </button>`).join('') : `<p class="ph-empty">${bi('या विभागाचे फोटो लवकरच येथे दिसतील.', 'Photos of this section will appear here soon.')}</p>`;
+  };
+  tabs.addEventListener('click', e => { const t = e.target.closest('.ptab'); if (t) render(t.dataset.tab); });
+  render('all');
   const show = () => {
     const g = photos[pos];
     lb.querySelector('img').src = g.url;
