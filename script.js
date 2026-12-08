@@ -1,0 +1,228 @@
+// ===== Language switch (मराठी / English) =====
+// Default is Marathi; the visitor's choice is remembered on their device.
+const TEXT = {
+  mr: {
+    title: 'कै. सौ. शकुंतलाबाई शेटे प्राथमिक आश्रमशाळा, अंजनगाव (खे)',
+    menuOpen: 'मेनू उघडा',
+    menuClose: 'मेनू बंद करा',
+    formError: 'कृपया आपले नाव भरा.',
+    formMobile: 'योग्य १० अंकी मोबाईल क्रमांक लिहा.',
+    formEmail: 'योग्य ईमेल लिहा, उदा. name@gmail.com',
+    formFail: 'चौकशी पाठवता आली नाही. कृपया शाळेला फोन करा: 94233 33001',
+    formOk: 'धन्यवाद! शाळा लवकरच आपल्याशी संपर्क साधेल.',
+  },
+  en: {
+    title: 'Late Sau. Shakuntalabai Shete Primary Ashram School, Anjangaon (Khe)',
+    menuOpen: 'Open menu',
+    menuClose: 'Close menu',
+    formError: 'Please fill in your name.',
+    formMobile: 'Enter a valid 10-digit mobile number.',
+    formEmail: 'Enter a valid email, e.g. name@gmail.com',
+    formFail: 'The enquiry could not be sent. Please call the school: 94233 33001',
+    formOk: 'Thank you! The school will contact you soon.',
+  },
+};
+
+const root = document.documentElement;
+const langButtons = document.querySelectorAll('[data-set-lang]');
+const gradeOptions = document.querySelectorAll('select[name="grade"] option'); // none at present
+const status = document.querySelector('.form-status');
+let lastFormMessage = null; // 'formError' | 'formOk' | null
+
+function getSavedLang() {
+  try { return localStorage.getItem('lang'); } catch { return null; }
+}
+
+function setLang(lang) {
+  if (!TEXT[lang]) lang = 'mr';
+  root.lang = lang;
+  root.dataset.lang = lang;
+  document.title = TEXT[lang].title;
+  langButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.setLang === lang));
+  gradeOptions.forEach(o => { o.textContent = o.dataset[lang]; });
+  updateMenuLabel();
+  if (lastFormMessage) status.textContent = TEXT[lang][lastFormMessage];
+  try { localStorage.setItem('lang', lang); } catch {}
+}
+
+langButtons.forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang)));
+
+// ===== Mobile menu =====
+const toggle = document.querySelector('.nav-toggle');
+const nav = document.querySelector('.site-nav');
+function updateMenuLabel() {
+  const open = nav.classList.contains('open');
+  toggle.setAttribute('aria-expanded', open);
+  toggle.setAttribute('aria-label', TEXT[root.dataset.lang][open ? 'menuClose' : 'menuOpen']);
+}
+toggle.addEventListener('click', () => { nav.classList.toggle('open'); updateMenuLabel(); });
+nav.querySelectorAll('a').forEach(a =>
+  a.addEventListener('click', () => { nav.classList.remove('open'); updateMenuLabel(); })
+);
+
+setLang(getSavedLang() || 'mr');
+
+// ===== Footer year =====
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// ===== Reveal sections on scroll =====
+const revealEls = document.querySelectorAll('.section .container > *, .stats-grid > div');
+revealEls.forEach(el => el.classList.add('reveal'));
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => io.observe(el));
+
+// ===== Contact form =====
+// Enquiries go to the school's database (Supabase, see SETUP.md), where staff
+// see them under "चौकशी / Enquiries". In demo mode they are kept in this browser.
+const form = document.getElementById('contact-form');
+let checks = null;
+const loadChecks = async () => checks ||= await Promise.all([import('./staff/validate.js'), import('./staff/config.js')]);
+
+function showStatus(key, ok) {
+  lastFormMessage = key;
+  status.textContent = TEXT[root.dataset.lang][key];
+  status.className = 'form-status full ' + (ok ? 'ok' : 'err');
+}
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const [{ isValidEmail, isValidMobile }, config] = await loadChecks();
+  const f = form.elements;
+  const val = name => f[name].value.trim();
+  const bad = [];
+  if (!val('name')) bad.push([f.name, 'formError']);
+  if (!isValidMobile(val('phone'))) bad.push([f.phone, 'formMobile']);
+  if (val('email') && !isValidEmail(val('email'))) bad.push([f.email, 'formEmail']);
+  form.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+  if (bad.length) {
+    bad.forEach(([el]) => el.classList.add('invalid'));
+    bad[0][0].focus();
+    showStatus(bad[0][1], false);
+    return;
+  }
+
+  const enquiry = {
+    parent_name: val('name'), phone: val('phone'), email: val('email') || null,
+    village: val('village') || null, grade: val('grade') || null, message: val('message') || null,
+  };
+  const button = form.querySelector('button[type=submit]');
+  button.disabled = true;
+  try {
+    if (config.SUPABASE_URL.startsWith('YOUR_')) {
+      const list = JSON.parse(localStorage.getItem('demo_enquiries') || '[]');
+      list.push({ ...enquiry, id: crypto.randomUUID(), status: 'new', created_at: new Date().toISOString() });
+      localStorage.setItem('demo_enquiries', JSON.stringify(list));
+    } else {
+      const res = await fetch(`${config.SUPABASE_URL}/rest/v1/enquiries`, {
+        method: 'POST',
+        headers: {
+          apikey: config.SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${config.SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal',
+        },
+        body: JSON.stringify(enquiry),
+      });
+      if (!res.ok) throw new Error(await res.text());
+    }
+    showStatus('formOk', true);
+    form.reset();
+  } catch (err) {
+    console.error(err);
+    showStatus('formFail', false);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// ===== Photo gallery and downloads added by staff (from the staff area) =====
+const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const bi = (mr, en) => `<span lang="mr">${escHtml(mr || en)}</span><span lang="en">${escHtml(en || mr)}</span>`;
+
+async function loadSiteContent() {
+  const config = await import('./staff/config.js');
+  let gallery, downloads, news, fileUrl;
+  if (config.SUPABASE_URL.startsWith('YOUR_')) {
+    // Demo mode: the staff area keeps everything in this browser.
+    const pub = list => JSON.parse(localStorage.getItem(list) || '[]').filter(x => x.published)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    gallery = pub('demo_gallery'); downloads = pub('demo_downloads'); news = pub('demo_news');
+    fileUrl = async path => {
+      const data = localStorage.getItem('demo_file_' + path);
+      return data ? URL.createObjectURL(await (await fetch(data)).blob()) : '';
+    };
+  } else {
+    const get = async (table, order = 'created_at.desc') => {
+      const res = await fetch(`${config.SUPABASE_URL}/rest/v1/${table}?select=*&published=eq.true&order=${order}&limit=50`, {
+        headers: { apikey: config.SUPABASE_ANON_KEY, Authorization: `Bearer ${config.SUPABASE_ANON_KEY}` },
+      });
+      return res.ok ? res.json() : [];
+    };
+    [gallery, downloads, news] = await Promise.all([get('gallery'), get('downloads'), get('news', 'news_date.desc,created_at.desc')]);
+    fileUrl = async path => `${config.SUPABASE_URL}/storage/v1/object/public/public-site/${path.split('/').map(encodeURIComponent).join('/')}`;
+  }
+
+  // Each box on the page shows the photos of its own section (set by staff when uploading).
+  if (gallery.length) {
+    const urls = await Promise.all(gallery.map(g => fileUrl(g.file_path)));
+    gallery.forEach((g, i) => { g.url = urls[i]; g.section ||= 'activities'; });
+    const lb = document.getElementById('lightbox');
+    let current = [], pos = 0;
+    const show = () => {
+      const g = current[pos];
+      lb.querySelector('img').src = g.url;
+      const sec = config.GALLERY_SECTIONS.find(x => x.key === g.section) || {};
+      const cap = g.caption_mr || g.caption_en ? ` — ${bi(g.caption_mr, g.caption_en)}` : '';
+      lb.querySelector('.lb-cap').innerHTML = `${bi(sec.mr, sec.en)}${cap} <small>(${pos + 1}/${current.length})</small>`;
+      lb.querySelectorAll('.lb-nav').forEach(b => { b.hidden = current.length < 2; });
+    };
+    const step = d => { pos = (pos + d + current.length) % current.length; show(); };
+    document.querySelectorAll('#gallery [data-section]').forEach(box => {
+      const photos = gallery.filter(g => g.section === box.dataset.section);
+      if (!photos.length) return;                                   // keeps the coloured box
+      box.classList.add('has-photos');
+      box.style.backgroundImage = `url("${photos[0].url}")`;
+      box.tabIndex = 0; box.setAttribute('role', 'button');
+      box.querySelector('figcaption').insertAdjacentHTML('beforeend',
+        ` <span class="g-count">${photos.length} <span lang="mr">फोटो</span><span lang="en">${photos.length > 1 ? 'photos' : 'photo'}</span></span>`);
+      const open = () => { if (!lb.showModal) return; current = photos; pos = 0; show(); lb.showModal(); };
+      box.addEventListener('click', open);
+      box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+    if (document.querySelector('#gallery .has-photos')) document.getElementById('gallery-note')?.remove();
+    lb.querySelector('.lb-close').onclick = () => lb.close();
+    lb.querySelector('.lb-prev').onclick = () => step(-1);
+    lb.querySelector('.lb-next').onclick = () => step(1);
+    lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+    lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+  }
+
+  // News: newest first, at most 6. With no news only "Important dates" shows.
+  news.sort((a, b) => b.news_date.localeCompare(a.news_date));
+  const newsBox = document.getElementById('news-list');
+  if (news.length) {
+    const fmt = iso => iso.split('-').reverse().join('/');
+    newsBox.innerHTML = news.slice(0, 6).map(n => `
+      <article class="news-item">
+        <time>${escHtml(fmt(n.news_date))}</time>
+        <h3>${bi(n.title_mr, n.title_en)}</h3>
+        ${n.body_mr || n.body_en ? `<p>${bi(n.body_mr, n.body_en)}</p>` : ''}
+      </article>`).join('');
+    newsBox.hidden = false;
+    newsBox.closest('.news-grid')?.classList.remove('no-news');
+  }
+
+  if (downloads.length) {
+    const list = document.getElementById('dl-list');
+    const urls = await Promise.all(downloads.map(d => fileUrl(d.file_path)));
+    list.insertAdjacentHTML('beforeend', downloads.map((d, i) => `
+      <li><a href="${escHtml(urls[i])}" target="_blank" rel="noopener">
+        <span class="dl-icon" aria-hidden="true">📄</span>
+        <span><b>${bi(d.title_mr, d.title_en)}</b><small>PDF</small></span></a></li>`).join(''));
+  }
+}
+loadSiteContent().catch(() => { /* the page still works with the default content */ });
