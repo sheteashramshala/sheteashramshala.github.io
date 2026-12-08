@@ -62,6 +62,12 @@ nav.querySelectorAll('a').forEach(a =>
 
 setLang(getSavedLang() || 'mr');
 
+// ===== Header: see-through over the top picture, solid white once you scroll =====
+const header = document.querySelector('.site-header');
+const onScroll = () => header.classList.toggle('scrolled', scrollY > 40);
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
 // ===== Footer year =====
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -171,8 +177,10 @@ async function loadSiteContent() {
       img.decoding = 'async';
       // Only a large landscape photo replaces the drawing; small or tall pictures would look blurry or cropped.
       img.onload = () => {
-        if (img.naturalWidth >= 1000 && img.naturalWidth / img.naturalHeight >= 1.25) document.querySelector('.hero').classList.add('has-photo');
-        else img.remove();
+        if (img.naturalWidth >= 1000 && img.naturalWidth / img.naturalHeight >= 1.25) {
+          document.querySelector('.hero').classList.add('has-photo');
+          document.body.classList.add('photo-top');                // white header text over the photo
+        } else img.remove();
       };
       img.src = heroPhoto.url;
       scene.append(img);
@@ -188,13 +196,14 @@ async function loadSiteContent() {
       lb.querySelectorAll('.lb-nav').forEach(b => { b.hidden = current.length < 2; });
     };
     const step = d => { pos = (pos + d + current.length) % current.length; show(); };
-    document.querySelectorAll('#gallery [data-section]').forEach(box => {
+    document.querySelectorAll('main [data-section]').forEach(box => {
       const photos = gallery.filter(g => g.section === box.dataset.section);
       if (!photos.length) return;                                   // keeps the coloured box
       box.classList.add('has-photos');
       box.style.backgroundImage = `url("${photos[0].url}")`;
       box.tabIndex = 0; box.setAttribute('role', 'button');
-      box.querySelector('figcaption').insertAdjacentHTML('beforeend',
+      const cap = box.querySelector('figcaption b') || box.querySelector('figcaption');
+      if (box.closest('#gallery')) cap.insertAdjacentHTML('beforeend',
         ` <span class="g-count">${photos.length} <span lang="mr">फोटो</span><span lang="en">${photos.length > 1 ? 'photos' : 'photo'}</span></span>`);
       const open = () => { if (!lb.showModal) return; current = photos; pos = 0; show(); lb.showModal(); };
       box.addEventListener('click', open);
@@ -208,19 +217,21 @@ async function loadSiteContent() {
     lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
   }
 
-  // News: newest first, at most 6. With no news only "Important dates" shows.
+  // News: newest first, at most 6, shown as cards before the fixed "important dates" cards.
   news.sort((a, b) => b.news_date.localeCompare(a.news_date));
   const newsBox = document.getElementById('news-list');
   if (news.length) {
-    const fmt = iso => iso.split('-').reverse().join('/');
-    newsBox.innerHTML = news.slice(0, 6).map(n => `
-      <article class="news-item">
-        <time>${escHtml(fmt(n.news_date))}</time>
+    const MONTHS = { mr: ['जानेवारी', 'फेब्रुवारी', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑगस्ट', 'सप्टेंबर', 'ऑक्टोबर', 'नोव्हेंबर', 'डिसेंबर'],
+      en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] };
+    const date = iso => { const [y, m, d] = iso.split('-');
+      return `<b>${Number(d)}</b>${bi(`${MONTHS.mr[m - 1]} ${y}`, `${MONTHS.en[m - 1]} ${y}`)}`; };
+    newsBox.insertAdjacentHTML('afterbegin', news.slice(0, 6).map(n => `
+      <article class="news-card news-new">
+        <p class="tag">${bi('सूचना', 'Notice')}</p>
+        <time datetime="${escHtml(n.news_date)}">${date(n.news_date)}</time>
         <h3>${bi(n.title_mr, n.title_en)}</h3>
         ${n.body_mr || n.body_en ? `<p>${bi(n.body_mr, n.body_en)}</p>` : ''}
-      </article>`).join('');
-    newsBox.hidden = false;
-    newsBox.closest('.news-grid')?.classList.remove('no-news');
+      </article>`).join(''));
   }
 
   if (downloads.length) {

@@ -9,9 +9,9 @@
   <meta name="description" content="कै. सौ. शकुंतलाबाई शेटे प्राथमिक आश्रमशाळा, अंजनगाव (खे), ता. माढा, जि. सोलापूर. Late Sau. Shakuntalabai Shete Primary Ashram School, Anjangaon (Khe), Madha, Solapur." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Noto+Serif:wght@500;600&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="images/logo-160.png" />
-  <link rel="stylesheet" href="styles.css?v=20261208210001" />
+  <link rel="stylesheet" href="styles.css?v=20261208211225" />
 </head>
 <body>
   <!--
@@ -47,7 +47,7 @@
     </defs>
   </svg>
 
-  <!-- ========== HEADER ========== -->
+  <!-- ========== HEADER (sits over the top picture) ========== -->
   <header class="site-header" id="top">
     <div class="container nav-wrap">
       <a href="#top" class="brand">
@@ -60,127 +60,148 @@
       <nav class="site-nav" aria-label="Main">
         <a href="#about"><span lang="mr">आमच्याबद्दल</span><span lang="en">About</span></a>
         <a href="#school"><span lang="mr">शाळा व वसतिगृह</span><span lang="en">School &amp; hostel</span></a>
-        <a href="#sanstha"><span lang="mr">संस्था</span><span lang="en">Management</span></a>
         <a href="#news"><span lang="mr">सूचना</span><span lang="en">Notices</span></a>
         <a href="#admissions"><span lang="mr">प्रवेश</span><span lang="en">Admissions</span></a>
         <a href="#contact"><span lang="mr">संपर्क</span><span lang="en">Contact</span></a>
       </nav>
       <div class="header-right">
         <div class="lang-switch" role="group" aria-label="Language / भाषा">
-          <button type="button" data-set-lang="mr">मराठी</button>
-          <button type="button" data-set-lang="en">English</button>
+          <button type="button" data-set-lang="mr">मरा</button>
+          <button type="button" data-set-lang="en">EN</button>
         </div>
+        <a class="btn btn-pill head-cta" href="forms/apply.html"><span lang="mr">प्रवेश अर्ज</span><span lang="en">Apply</span></a>
         <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- ========== HERO: the campus at sunrise, a pond in front ========== -->
+    <!-- ========== HERO: one large photo of the school (staff upload it under "शाळेची इमारत") ========== -->
     <section class="hero">
+      <div class="scene" aria-hidden="true"></div>
       <div class="container hero-copy">
+        <p class="eyebrow"><span lang="mr">निवासी आश्रमशाळा · स्थापना १९९९</span><span lang="en">Residential ashram school · since 1999</span></p>
         <h1>
-          <span lang="mr">कै. सौ. शकुंतलाबाई शेटे प्राथमिक आश्रमशाळा</span>
+          <span lang="mr">कै. सौ. शकुंतलाबाई शेटे<br />प्राथमिक आश्रमशाळा</span>
           <span lang="en">Late Sau. Shakuntalabai Shete Primary Ashram School</span>
         </h1>
-        <div class="hero-side">
-          <p class="lead">
-            <span lang="mr">इयत्ता १ ली ते ७ वी साठी निवासी आश्रमशाळा. मुले व मुली येथे शिकतात, राहतात आणि घडतात.</span>
-            <span lang="en">A residential school for Grades 1 to 7, where boys and girls study, live and grow.</span>
-          </p>
-          <div class="hero-actions">
-            <a href="forms/apply.html" class="btn btn-sun"><span lang="mr">ऑनलाइन प्रवेश अर्ज</span><span lang="en">Apply online</span><svg class="i"><use href="#i-arrow"/></svg></a>
-            <a href="#contact" class="btn btn-line"><span lang="mr">संपर्क साधा</span><span lang="en">Contact us</span></a>
-          </div>
+        <p class="lead">
+          <span lang="mr">इयत्ता १ ली ते ७ वी. मुले व मुली येथे शिकतात, राहतात आणि घडतात.</span>
+          <span lang="en">Grades 1 to 7. Boys and girls study, live and grow here.</span>
+        </p>
+        <div class="hero-actions">
+          <a href="forms/apply.html" class="btn btn-sun"><span lang="mr">ऑनलाइन प्रवेश अर्ज</span><span lang="en">Apply online</span><svg class="i"><use href="#i-arrow"/></svg></a>
+          <a href="#contact" class="btn btn-line"><span lang="mr">संपर्क साधा</span><span lang="en">Contact us</span></a>
         </div>
       </div>
-
-      <div class="scene" aria-hidden="true"></div>
-    </section>
-
-    <!-- ========== KEY FACTS ========== -->
-    <section class="facts-strip" aria-label="Key facts">
-      <div class="container facts-row">
-        <div><b>1999</b><span lang="mr">स्थापना (जून)</span><span lang="en">Founded (June)</span></div>
-        <div><b><span lang="mr">१ ली – ७ वी</span><span lang="en">Grades 1–7</span></b><span lang="mr">प्राथमिक व उच्च प्राथमिक</span><span lang="en">Primary and upper primary</span></div>
-        <div><b><span lang="mr">निवासी</span><span lang="en">Residential</span></b><span lang="mr">मुले व मुलींसाठी वसतिगृह</span><span lang="en">Hostel for boys and girls</span></div>
-        <div><b><span lang="mr">मराठी</span><span lang="en">Marathi</span></b><span lang="mr">माध्यम</span><span lang="en">medium</span></div>
-        <div><b>VJNT</b><span lang="mr">खाजगी अनुदानित</span><span lang="en">Private aided</span></div>
+      <div class="container hero-bar-wrap">
+        <ul class="hero-bar" aria-label="Key facts">
+          <li><b>1999</b><span lang="mr">स्थापना</span><span lang="en">Founded</span></li>
+          <li><b><span lang="mr">१ ली – ७ वी</span><span lang="en">Grades 1–7</span></b><span lang="mr">प्राथमिक व उच्च प्राथमिक</span><span lang="en">Primary &amp; upper primary</span></li>
+          <li><b><span lang="mr">निवासी</span><span lang="en">Residential</span></b><span lang="mr">मुले व मुलींसाठी वसतिगृह</span><span lang="en">Hostel for boys &amp; girls</span></li>
+          <li><b><span lang="mr">मराठी</span><span lang="en">Marathi</span></b><span lang="mr">माध्यम</span><span lang="en">medium</span></li>
+          <li><b>VJNT</b><span lang="mr">खाजगी अनुदानित</span><span lang="en">Private aided</span></li>
+        </ul>
       </div>
     </section>
 
     <!-- ========== ABOUT ========== -->
     <section class="section" id="about">
-      <div class="container about">
-        <div class="about-text">
-          <h2><span lang="mr">ग्रामीण मुलांसाठी शिक्षणाचे घर</span><span lang="en">A home for learning, for rural children</span></h2>
-          <p lang="mr">कै. सौ. शकुंतलाबाई शेटे प्राथमिक आश्रमशाळा जून १९९९ मध्ये अंजनगाव (खे), ता. माढा, जि. सोलापूर येथे सुरू झाली. ही विमुक्त जाती व भटक्या जमाती (VJNT) खाजगी अनुदानित निवासी आश्रमशाळा आहे. येथे इयत्ता १ ली ते ७ वी पर्यंत मुले व मुली मराठी माध्यमातून शिकतात, राहतात आणि घडतात.</p>
-          <p lang="en">Late Sau. Shakuntalabai Shete Primary Ashram School opened in June 1999 at Anjangaon (Khe), Taluka Madha, District Solapur. It is a government-aided residential ashram school for Vimukta Jati and Nomadic Tribes (VJNT) children, where boys and girls from Grade 1 to Grade 7 study in Marathi medium, live and grow.</p>
-          <p lang="mr">शाळा श्री नंदिकेश्वर बहुउद्देशिय ग्रामीण विकास संस्था, उपळाई बु॥ यांच्यामार्फत चालवली जाते. संस्थेची नोंदणी ३ एप्रिल १९९६ रोजी झाली.</p>
-          <p lang="en">The school is run by Shri Nandikeshwar Multipurpose Rural Development Organisation, Upalai Bu., registered on 3 April 1996.</p>
+      <div class="container sec-top">
+        <p class="kicker">आमच्याबद्दल <i>About us</i></p>
+        <h2><span lang="mr">ग्रामीण मुलांसाठी शिक्षणाचे घर</span><span lang="en">A home for learning, for rural children</span></h2>
+        <div class="sec-text">
+          <p lang="mr">जून १९९९ पासून अंजनगाव (खे), ता. माढा येथे विमुक्त जाती व भटक्या जमाती (VJNT) मुला-मुलींसाठी खाजगी अनुदानित निवासी आश्रमशाळा. शिक्षण, निवास, भोजन आणि काळजी एकाच परिसरात.</p>
+          <p lang="en">Since June 1999 at Anjangaon (Khe), Taluka Madha: a government-aided residential school for Vimukta Jati and Nomadic Tribes (VJNT) children. Learning, a home, meals and care on one campus.</p>
         </div>
-        <ul class="pillars">
-          <li><svg class="i"><use href="#i-book"/></svg><div><h3><span lang="mr">शिक्षण</span><span lang="en">Learning</span></h3>
-            <p><span lang="mr">प्राथमिक शिक्षणाचा भक्कम पाया.</span><span lang="en">A strong foundation in primary education.</span></p></div></li>
-          <li><svg class="i"><use href="#i-home"/></svg><div><h3><span lang="mr">निवास</span><span lang="en">A home</span></h3>
-            <p><span lang="mr">सुरक्षित वसतिगृह आणि जेवण.</span><span lang="en">A safe hostel and meals.</span></p></div></li>
-          <li><svg class="i"><use href="#i-heart"/></svg><div><h3><span lang="mr">आरोग्य</span><span lang="en">Health</span></h3>
-            <p><span lang="mr">स्वच्छता, खेळ आणि काळजी.</span><span lang="en">Hygiene, play and care.</span></p></div></li>
-          <li><svg class="i"><use href="#i-lotus"/></svg><div><h3><span lang="mr">संस्कार</span><span lang="en">Values</span></h3>
-            <p><span lang="mr">शिस्त, आदर आणि आत्मविश्वास.</span><span lang="en">Discipline, respect and confidence.</span></p></div></li>
-        </ul>
+      </div>
+      <div class="container quick">
+        <a href="#school"><svg class="i"><use href="#i-school"/></svg><span><b><span lang="mr">शाळा व वसतिगृह</span><span lang="en">School &amp; hostel</span></b><small>Campus life</small></span><svg class="i arr"><use href="#i-arrow"/></svg></a>
+        <a href="#sanstha"><svg class="i"><use href="#i-lotus"/></svg><span><b><span lang="mr">संस्था</span><span lang="en">The trust</span></b><small>Management</small></span><svg class="i arr"><use href="#i-arrow"/></svg></a>
+        <a href="#admissions"><svg class="i"><use href="#i-doc"/></svg><span><b><span lang="mr">प्रवेश प्रक्रिया</span><span lang="en">How to apply</span></b><small>Admissions</small></span><svg class="i arr"><use href="#i-arrow"/></svg></a>
+        <a href="#news"><svg class="i"><use href="#i-board"/></svg><span><b><span lang="mr">सूचना व तारखा</span><span lang="en">Notices &amp; dates</span></b><small>News</small></span><svg class="i arr"><use href="#i-arrow"/></svg></a>
       </div>
     </section>
 
-    <!-- ========== SCHOOL & HOSTEL ========== -->
-    <section class="section section-tint" id="school">
-      <div class="container">
-        <div class="sec-head">
-          <h2><span lang="mr">शिकणे आणि राहणे, एकाच ठिकाणी</span><span lang="en">Learning and living, in one place</span></h2>
-          <p><span lang="mr">शाळा, वसतिगृह आणि भोजनगृह एकाच परिसरात आहेत. मुलांची दिवसभराची काळजी शाळा घेते.</span><span lang="en">The school, hostel and dining hall share one campus, and the school looks after the children all day.</span></p>
-        </div>
-        <div class="features">
-          <article><svg class="i"><use href="#i-book"/></svg>
-            <h3><span lang="mr">प्राथमिक व उच्च प्राथमिक</span><span lang="en">Primary &amp; upper primary</span></h3>
-            <p class="feat-sub"><span lang="mr">इयत्ता १ ली – ७ वी</span><span lang="en">Grades 1 – 7</span></p>
-            <p><span lang="mr">मराठी माध्यमातून शिक्षण, अनुभवी शिक्षकांसोबत.</span><span lang="en">Teaching in Marathi medium, with experienced teachers.</span></p></article>
-          <article><svg class="i"><use href="#i-bed"/></svg>
-            <h3><span lang="mr">वसतिगृह</span><span lang="en">Hostel</span></h3>
-            <p class="feat-sub"><span lang="mr">निवासी सुविधा</span><span lang="en">Residential</span></p>
-            <p><span lang="mr">मुलांच्या राहण्याची सुरक्षित व स्वच्छ सोय.</span><span lang="en">Safe, clean accommodation for the children.</span></p></article>
-          <article><svg class="i"><use href="#i-bowl"/></svg>
-            <h3><span lang="mr">भोजन</span><span lang="en">Meals</span></h3>
-            <p class="feat-sub"><span lang="mr">दररोज</span><span lang="en">Every day</span></p>
-            <p><span lang="mr">पौष्टिक व वेळेवर जेवण.</span><span lang="en">Nutritious meals on time.</span></p></article>
-          <article><svg class="i"><use href="#i-heart"/></svg>
-            <h3><span lang="mr">आरोग्य</span><span lang="en">Health</span></h3>
-            <p class="feat-sub"><span lang="mr">नियमित तपासणी</span><span lang="en">Regular check-ups</span></p>
-            <p><span lang="mr">विद्यार्थ्यांच्या आरोग्याची काळजी.</span><span lang="en">Care for every child’s health.</span></p></article>
-        </div>
+    <!-- ========== LIFE AT SCHOOL: cards of different sizes ========== -->
+    <section class="section" id="school">
+      <div class="container sec-top">
+        <p class="kicker">शाळा व वसतिगृह <i>School &amp; hostel</i></p>
+        <h2><span lang="mr">शिकणे आणि राहणे, एकाच ठिकाणी</span><span lang="en">Learning and living, in one place</span></h2>
+        <div class="sec-text"><p><span lang="mr">शाळा, वसतिगृह आणि भोजनगृह एकाच परिसरात. मुलांची दिवसभराची काळजी शाळा घेते.</span><span lang="en">The school, hostel and dining hall share one campus, and the school looks after the children all day.</span></p></div>
+      </div>
+      <div class="container bento">
+        <article class="tile tile-dark t-tall">
+          <h3><span lang="mr">मराठी माध्यमातून भक्कम पाया</span><span lang="en">A strong foundation in Marathi medium</span></h3>
+          <p><span lang="mr">अनुभवी शिक्षक, लहान वर्ग आणि रोजचा अभ्यास.</span><span lang="en">Experienced teachers, small classes and daily study.</span></p>
+          <svg class="i tile-art" aria-hidden="true"><use href="#i-book"/></svg>
+        </article>
+        <figure class="tile tile-photo t-mid" data-section="classrooms">
+          <svg class="i g-icon" aria-hidden="true"><use href="#i-board"/></svg>
+          <figcaption><span lang="mr">वर्ग</span><span lang="en">Classrooms</span></figcaption>
+        </figure>
+        <article class="tile tile-cream t-short">
+          <svg class="i" aria-hidden="true"><use href="#i-bowl"/></svg>
+          <p><span lang="mr">दररोज पौष्टिक भोजन आणि नियमित आरोग्य तपासणी</span><span lang="en">Nutritious meals every day and regular health check-ups</span></p>
+        </article>
+        <article class="tile tile-light t-mid">
+          <h3><span lang="mr">कोणत्या इयत्ता?</span><span lang="en">Which grades?</span></h3>
+          <p class="big-num"><span lang="mr">१–७</span><span lang="en">1–7</span></p>
+          <p><span lang="mr">प्राथमिक व उच्च प्राथमिक</span><span lang="en">Primary and upper primary</span></p>
+        </article>
+        <figure class="tile tile-photo t-tall" data-section="hostel">
+          <svg class="i g-icon" aria-hidden="true"><use href="#i-bed"/></svg>
+          <figcaption><span lang="mr">मुले व मुलींसाठी सुरक्षित वसतिगृह</span><span lang="en">A safe hostel for boys and girls</span></figcaption>
+        </figure>
+      </div>
+    </section>
 
-        <div class="gallery-head">
-          <h3><span lang="mr">फोटो</span><span lang="en">Photos</span></h3>
-          <a class="staff-link" href="staff/#/website"><span lang="mr">कर्मचारी: फोटो टाका</span><span lang="en">Staff: add photos</span></a>
-        </div>
-        <div class="gallery" id="gallery">
-          <figure class="g g-1" data-section="building"><svg class="i g-icon" aria-hidden="true"><use href="#i-school"/></svg><figcaption><span lang="mr">शाळेची इमारत</span><span lang="en">School building</span></figcaption></figure>
-          <figure class="g g-2" data-section="classrooms"><svg class="i g-icon" aria-hidden="true"><use href="#i-board"/></svg><figcaption><span lang="mr">वर्ग</span><span lang="en">Classrooms</span></figcaption></figure>
-          <figure class="g g-3" data-section="hostel"><svg class="i g-icon" aria-hidden="true"><use href="#i-bed"/></svg><figcaption><span lang="mr">वसतिगृह</span><span lang="en">Hostel</span></figcaption></figure>
-          <figure class="g g-4" data-section="dining"><svg class="i g-icon" aria-hidden="true"><use href="#i-bowl"/></svg><figcaption><span lang="mr">भोजनगृह</span><span lang="en">Dining hall</span></figcaption></figure>
-          <figure class="g g-5" data-section="activities"><svg class="i g-icon" aria-hidden="true"><use href="#i-ball"/></svg><figcaption><span lang="mr">खेळ व उपक्रम</span><span lang="en">Sports &amp; activities</span></figcaption></figure>
-        </div>
-        <p class="note" id="gallery-note"><span lang="mr">शाळेचे फोटो लवकरच येथे दिसतील.</span><span lang="en">Photos of the school will appear here soon.</span></p>
+    <!-- ========== CAMPUS PHOTOS (each box shows the photos staff add to that section) ========== -->
+    <section class="section section-soft" id="campus">
+      <div class="container sec-top">
+        <p class="kicker">फोटो <i>Photos</i></p>
+        <h2><span lang="mr">आमचा परिसर</span><span lang="en">Our campus</span></h2>
+        <div class="sec-text"><p id="gallery-note"><span lang="mr">शाळेचे फोटो लवकरच येथे दिसतील.</span><span lang="en">Photos of the school will appear here soon.</span></p></div>
+      </div>
+      <div class="container gallery" id="gallery">
+        <figure class="g g-1" data-section="building"><svg class="i g-icon" aria-hidden="true"><use href="#i-school"/></svg><figcaption><b><span lang="mr">शाळेची इमारत</span><span lang="en">School building</span></b><svg class="i g-arr" aria-hidden="true"><use href="#i-arrow"/></svg></figcaption></figure>
+        <figure class="g g-2" data-section="classrooms"><svg class="i g-icon" aria-hidden="true"><use href="#i-board"/></svg><figcaption><b><span lang="mr">वर्ग</span><span lang="en">Classrooms</span></b><svg class="i g-arr" aria-hidden="true"><use href="#i-arrow"/></svg></figcaption></figure>
+        <figure class="g g-3" data-section="hostel"><svg class="i g-icon" aria-hidden="true"><use href="#i-bed"/></svg><figcaption><b><span lang="mr">वसतिगृह</span><span lang="en">Hostel</span></b><svg class="i g-arr" aria-hidden="true"><use href="#i-arrow"/></svg></figcaption></figure>
+        <figure class="g g-4" data-section="dining"><svg class="i g-icon" aria-hidden="true"><use href="#i-bowl"/></svg><figcaption><b><span lang="mr">भोजनगृह</span><span lang="en">Dining hall</span></b><svg class="i g-arr" aria-hidden="true"><use href="#i-arrow"/></svg></figcaption></figure>
+        <figure class="g g-5" data-section="activities"><svg class="i g-icon" aria-hidden="true"><use href="#i-ball"/></svg><figcaption><b><span lang="mr">खेळ व उपक्रम</span><span lang="en">Sports &amp; activities</span></b><svg class="i g-arr" aria-hidden="true"><use href="#i-arrow"/></svg></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ========== NOTICES ========== -->
+    <section class="section" id="news">
+      <div class="container sec-top">
+        <p class="kicker">सूचना <i>Notices</i></p>
+        <h2><span lang="mr">सूचना व महत्त्वाच्या तारखा</span><span lang="en">Notices and important dates</span></h2>
+        <div class="sec-text"><p><span lang="mr">शाळेतील नवीन सूचना येथे दिल्या जातात.</span><span lang="en">New notices from the school appear here.</span></p></div>
+      </div>
+      <div class="container news-cards" id="news-list">
+        <article class="news-card">
+          <p class="tag"><span lang="mr">शैक्षणिक वर्ष</span><span lang="en">Academic year</span></p>
+          <time><b>15</b><span lang="mr">जून २०२६</span><span lang="en">June 2026</span></time>
+          <h3><span lang="mr">शैक्षणिक वर्ष २०२६–२७ सुरू</span><span lang="en">Academic year 2026–27 begins</span></h3>
+        </article>
+        <article class="news-card">
+          <p class="tag"><span lang="mr">शैक्षणिक वर्ष</span><span lang="en">Academic year</span></p>
+          <time><b>30</b><span lang="mr">एप्रिल २०२७</span><span lang="en">April 2027</span></time>
+          <h3><span lang="mr">शैक्षणिक वर्ष २०२६–२७ समाप्त</span><span lang="en">Academic year 2026–27 ends</span></h3>
+        </article>
       </div>
     </section>
 
     <!-- ========== MANAGEMENT (SANSTHA) ========== -->
-    <section class="section" id="sanstha">
-      <div class="container">
-        <div class="sec-head">
+    <section class="section section-soft" id="sanstha">
+      <div class="container split">
+        <div class="split-head">
+          <p class="kicker">संस्था <i>The trust</i></p>
           <h2><span lang="mr">श्री नंदिकेश्वर बहुउद्देशिय ग्रामीण विकास संस्था</span><span lang="en">Shri Nandikeshwar Multipurpose Rural Development Organisation</span></h2>
-          <p><span lang="mr">शाळा चालवणारी नोंदणीकृत संस्था, उपळाई बु॥, ता. माढा.</span><span lang="en">The registered trust that runs the school, at Upalai Bu., Taluka Madha.</span></p>
+          <p class="muted"><span lang="mr">शाळा चालवणारी नोंदणीकृत संस्था, उपळाई बु॥, ता. माढा.</span><span lang="en">The registered trust that runs the school, at Upalai Bu., Taluka Madha.</span></p>
         </div>
-        <div class="sanstha">
+        <div class="split-body">
           <dl class="facts">
             <div><dt><span lang="mr">पत्ता</span><span lang="en">Address</span></dt>
               <dd><span lang="mr">मु. पो. उपळाई बु॥, ता. माढा, जि. सोलापूर</span><span lang="en">Upalai Bu., Taluka Madha, District Solapur</span></dd></div>
@@ -212,51 +233,25 @@
       </div>
     </section>
 
-    <!-- ========== NEWS ========== -->
-    <section class="section section-tint" id="news">
-      <div class="container">
-        <div class="sec-head">
-          <h2><span lang="mr">सूचना व महत्त्वाच्या तारखा</span><span lang="en">Notices and important dates</span></h2>
-          <p><span lang="mr">शाळेतील नवीन सूचना येथे दिल्या जातात.</span><span lang="en">New notices from the school appear here.</span></p>
-        </div>
-        <div class="news-grid no-news">
-          <div class="news-list" id="news-list" hidden></div>
-          <aside class="events">
-            <ul>
-              <li>
-                <span class="date"><b>15</b><span lang="mr">जून</span><span lang="en">Jun</span></span>
-                <div><strong><span lang="mr">शैक्षणिक वर्ष २०२६–२७ सुरू</span><span lang="en">Academic year 2026–27 begins</span></strong>
-                <small><span lang="mr">१५ जून २०२६</span><span lang="en">15 June 2026</span></small></div>
-              </li>
-              <li>
-                <span class="date"><b>30</b><span lang="mr">एप्रि</span><span lang="en">Apr</span></span>
-                <div><strong><span lang="mr">शैक्षणिक वर्ष २०२६–२७ समाप्त</span><span lang="en">Academic year 2026–27 ends</span></strong>
-                <small><span lang="mr">३० एप्रिल २०२७</span><span lang="en">30 April 2027</span></small></div>
-              </li>
-            </ul>
-          </aside>
-        </div>
-      </div>
-    </section>
-
     <!-- ========== ADMISSIONS ========== -->
     <section class="section" id="admissions">
+      <div class="container sec-top">
+        <p class="kicker">प्रवेश <i>Admissions</i></p>
+        <h2><span lang="mr">प्रवेश प्रक्रिया</span><span lang="en">How to apply</span></h2>
+        <div class="sec-text"><p><span lang="mr">अर्ज ऑनलाइन किंवा शाळेत भरता येतो. प्रवेश शासनाच्या नियमानुसार दिला जातो.</span><span lang="en">Apply online or at the school. Admission follows government rules.</span></p></div>
+      </div>
       <div class="container">
-        <div class="sec-head">
-          <h2><span lang="mr">प्रवेश प्रक्रिया</span><span lang="en">How to apply</span></h2>
-          <p><span lang="mr">अर्ज ऑनलाइन किंवा शाळेत भरता येतो. प्रवेश शासनाच्या नियमानुसार दिला जातो.</span><span lang="en">Apply online or at the school. Admission follows government rules.</span></p>
-        </div>
         <ol class="steps">
-          <li><span class="step-num">1</span>
+          <li><span class="step-num">01</span>
             <h3><span lang="mr">अर्ज भरा</span><span lang="en">Apply</span></h3>
             <p><span lang="mr">ऑनलाइन किंवा शाळेत प्रवेश अर्ज भरा.</span><span lang="en">Fill in the form online or at the school.</span></p></li>
-          <li><span class="step-num">2</span>
+          <li><span class="step-num">02</span>
             <h3><span lang="mr">शाळेचा फोन</span><span lang="en">The school calls</span></h3>
             <p><span lang="mr">शाळा अर्ज तपासून तुमच्याशी संपर्क करेल.</span><span lang="en">The school checks the form and calls you.</span></p></li>
-          <li><span class="step-num">3</span>
+          <li><span class="step-num">03</span>
             <h3><span lang="mr">कागदपत्रे</span><span lang="en">Documents</span></h3>
             <p><span lang="mr">मूळ कागदपत्रे घेऊन शाळेत या.</span><span lang="en">Bring the original documents to the school.</span></p></li>
-          <li><span class="step-num">4</span>
+          <li><span class="step-num">04</span>
             <h3><span lang="mr">प्रवेश</span><span lang="en">Admission</span></h3>
             <p><span lang="mr">प्रवेश व वसतिगृहात व्यवस्था.</span><span lang="en">Admission and a place in the hostel.</span></p></li>
         </ol>
@@ -264,7 +259,8 @@
         <div class="admit">
           <a class="apply-cta" href="forms/apply.html">
             <span>
-              <b><span lang="mr">ऑनलाइन प्रवेश अर्ज</span><span lang="en">Online admission form</span></b>
+              <small class="kicker-light">Online admission form</small>
+              <b><span lang="mr">ऑनलाइन प्रवेश अर्ज</span><span lang="en">Apply online</span></b>
               <small><span lang="mr">मोबाईलवरून सुमारे १० मिनिटांत अर्ज पाठवा. शाळा तुम्हाला फोन करेल.</span><span lang="en">Send it from your phone in about 10 minutes. The school will call you.</span></small>
             </span>
             <span class="btn btn-sun"><span lang="mr">अर्ज भरा</span><span lang="en">Apply now</span><svg class="i"><use href="#i-arrow"/></svg></span>
@@ -296,30 +292,33 @@
     </section>
 
     <!-- ========== CONTACT ========== -->
-    <section class="section section-dark" id="contact">
-      <div class="container contact">
-        <div>
-          <h2><span lang="mr">संपर्क</span><span lang="en">Contact</span></h2>
-          <ul class="contact-list">
-            <li><svg class="i"><use href="#i-pin"/></svg><div><b><span lang="mr">शाळेचा पत्ता</span><span lang="en">School address</span></b>
-              <span lang="mr">कै. सौ. शकुंतलाबाई शेटे प्राथमिक आश्रमशाळा, अंजनगाव (खे), मु. पो. उपळाई बु॥, ता. माढा, जि. सोलापूर</span><span lang="en">Late Sau. Shakuntalabai Shete Primary Ashram School, Anjangaon (Khe), Post Upalai Bu., Taluka Madha, District Solapur</span></div></li>
-            <li><svg class="i"><use href="#i-phone"/></svg><div><b><span lang="mr">मोबाईल</span><span lang="en">Mobile</span></b><a href="tel:+919423333001">94233 33001</a>
-              <small><span lang="mr">मुख्याध्यापक: श्री. सुजीत महादेव क्षीरसागर</span><span lang="en">Headmaster: Shri Sujit Mahadev Kshirsagar</span></small></div></li>
-            <li><svg class="i"><use href="#i-phone"/></svg><div><b><span lang="mr">दूरध्वनी (संस्था)</span><span lang="en">Phone (trust office)</span></b><a href="tel:+912183244025">(02183) 244025</a></div></li>
-            <li><svg class="i"><use href="#i-mail"/></svg><div><b><span lang="mr">ईमेल</span><span lang="en">Email</span></b><a href="mailto:sspasanjangaon@gmail.com">sspasanjangaon@gmail.com</a></div></li>
-          </ul>
+    <section class="section section-contact" id="contact">
+      <div class="container contact-panel">
+        <div class="contact">
+          <div>
+            <p class="kicker">संपर्क <i>Contact</i></p>
+            <h2><span lang="mr">शाळेशी बोला</span><span lang="en">Talk to the school</span></h2>
+            <a class="call-btn" href="tel:+919423333001"><svg class="i"><use href="#i-phone"/></svg>94233 33001</a>
+            <ul class="contact-list">
+              <li><svg class="i"><use href="#i-pin"/></svg><div><b><span lang="mr">शाळेचा पत्ता</span><span lang="en">School address</span></b>
+                <span lang="mr">कै. सौ. शकुंतलाबाई शेटे प्राथमिक आश्रमशाळा, अंजनगाव (खे), मु. पो. उपळाई बु॥, ता. माढा, जि. सोलापूर</span><span lang="en">Late Sau. Shakuntalabai Shete Primary Ashram School, Anjangaon (Khe), Post Upalai Bu., Taluka Madha, District Solapur</span></div></li>
+              <li><svg class="i"><use href="#i-phone"/></svg><div><b><span lang="mr">मुख्याध्यापक</span><span lang="en">Headmaster</span></b><span lang="mr">श्री. सुजीत महादेव क्षीरसागर</span><span lang="en">Shri Sujit Mahadev Kshirsagar</span></div></li>
+              <li><svg class="i"><use href="#i-phone"/></svg><div><b><span lang="mr">दूरध्वनी (संस्था)</span><span lang="en">Phone (trust office)</span></b><a href="tel:+912183244025">(02183) 244025</a></div></li>
+              <li><svg class="i"><use href="#i-mail"/></svg><div><b><span lang="mr">ईमेल</span><span lang="en">Email</span></b><a href="mailto:sspasanjangaon@gmail.com">sspasanjangaon@gmail.com</a></div></li>
+            </ul>
+          </div>
+          <form class="contact-form" id="contact-form" novalidate>
+            <h3 class="full"><span lang="mr">चौकशी पाठवा</span><span lang="en">Send an enquiry</span></h3>
+            <label><span><span lang="mr">पालकांचे नाव</span><span lang="en">Parent / guardian name</span></span><input type="text" name="name" id="enq-name" maxlength="100" required /></label>
+            <label><span><span lang="mr">मोबाईल क्रमांक</span><span lang="en">Mobile number</span></span><input type="tel" name="phone" id="enq-phone" inputmode="numeric" maxlength="10" required /></label>
+            <label><span><span lang="mr">ईमेल (असल्यास)</span><span lang="en">Email (optional)</span></span><input type="email" name="email" id="enq-email" inputmode="email" spellcheck="false" autocomplete="email" /></label>
+            <label><span><span lang="mr">गाव</span><span lang="en">Village</span></span><input type="text" name="village" id="enq-village" maxlength="100" /></label>
+            <label><span><span lang="mr">कोणत्या इयत्तेसाठी</span><span lang="en">Grade</span></span><input type="text" name="grade" id="enq-grade" maxlength="30" /></label>
+            <label class="full"><span><span lang="mr">संदेश</span><span lang="en">Message</span></span><textarea name="message" id="enq-message" rows="4" maxlength="1000"></textarea></label>
+            <button type="submit" class="btn btn-plum full"><span lang="mr">चौकशी पाठवा</span><span lang="en">Send enquiry</span></button>
+            <p class="form-status full" role="status" aria-live="polite"></p>
+          </form>
         </div>
-        <form class="contact-form" id="contact-form" novalidate>
-          <h3 class="full"><span lang="mr">चौकशी पाठवा</span><span lang="en">Send an enquiry</span></h3>
-          <label><span><span lang="mr">पालकांचे नाव</span><span lang="en">Parent / guardian name</span></span><input type="text" name="name" id="enq-name" maxlength="100" required /></label>
-          <label><span><span lang="mr">मोबाईल क्रमांक</span><span lang="en">Mobile number</span></span><input type="tel" name="phone" id="enq-phone" inputmode="numeric" maxlength="10" required /></label>
-          <label><span><span lang="mr">ईमेल (असल्यास)</span><span lang="en">Email (optional)</span></span><input type="email" name="email" id="enq-email" inputmode="email" spellcheck="false" autocomplete="email" /></label>
-          <label><span><span lang="mr">गाव</span><span lang="en">Village</span></span><input type="text" name="village" id="enq-village" maxlength="100" /></label>
-          <label><span><span lang="mr">कोणत्या इयत्तेसाठी</span><span lang="en">Grade</span></span><input type="text" name="grade" id="enq-grade" maxlength="30" /></label>
-          <label class="full"><span><span lang="mr">संदेश</span><span lang="en">Message</span></span><textarea name="message" id="enq-message" rows="4" maxlength="1000"></textarea></label>
-          <button type="submit" class="btn btn-plum full"><span lang="mr">चौकशी पाठवा</span><span lang="en">Send enquiry</span></button>
-          <p class="form-status full" role="status" aria-live="polite"></p>
-        </form>
       </div>
     </section>
   </main>
@@ -334,7 +333,7 @@
       <nav class="footer-links" aria-label="Footer">
         <a href="forms/apply.html"><span lang="mr">ऑनलाइन प्रवेश अर्ज</span><span lang="en">Apply online</span></a>
         <a href="#downloads"><span lang="mr">डाउनलोड</span><span lang="en">Downloads</span></a>
-        <a href="#contact"><span lang="mr">संपर्क</span><span lang="en">Contact</span></a>
+        <a href="#sanstha"><span lang="mr">संस्था</span><span lang="en">The trust</span></a>
         <a href="staff/"><span lang="mr">कर्मचारी लॉगिन</span><span lang="en">Staff login</span></a>
       </nav>
       <p class="footer-copy">© <span id="year"></span> <span lang="mr">संचालित: श्री नंदिकेश्वर बहुउद्देशिय ग्रामीण विकास संस्था, उपळाई बु॥</span><span lang="en">Run by Shri Nandikeshwar Multipurpose Rural Development Organisation, Upalai Bu.</span></p>
@@ -347,7 +346,7 @@
     <img alt="" /><p class="lb-cap"></p>
     <button class="lb-nav lb-next" type="button" aria-label="Next">›</button>
   </dialog>
-  <script src="script.js?v=20261208210001"></script>
-  <script src="ripple.js?v=20261208210001"></script>
+  <script src="script.js?v=20261208211225"></script>
+  <script src="ripple.js?v=20261208211225"></script>
 </body>
 </html>
