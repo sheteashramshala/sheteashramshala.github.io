@@ -334,3 +334,105 @@ html[data-lang="mr"] .brand-place { font-family: "Mukta", sans-serif; }
 }
 
 .stats strong span { font-size: inherit; opacity: 1; }
+
+/* ===================================================================
+   Pond: ripples, wavy section edges and finishing touches
+   =================================================================== */
+:root {
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 22 C150 2 300 2 450 22 S750 42 900 22 S1100 4 1200 22 V40 H0Z'/%3E%3C/svg%3E");
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 10'%3E%3Cpath d='M1 5 Q10 0 19 5 T37 5 T55 5 T73 5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+::selection { background: rgba(240, 138, 36, .3); }
+
+/* Hero: a still, warm pond the visitor can touch */
+.hero {
+  position: relative; isolation: isolate;
+  background:
+    radial-gradient(ellipse 60% 70% at 12% 20%, rgba(240,138,36,.10), transparent 70%),
+    radial-gradient(ellipse 55% 60% at 88% 85%, rgba(180,68,28,.08), transparent 70%),
+    linear-gradient(180deg, var(--cream), #f8efe2);
+}
+.hero > .container { position: relative; z-index: 1; }
+.pond { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; filter: blur(1.5px); }
+.hero-shape { animation: blob 16s ease-in-out infinite alternate; box-shadow: 0 30px 60px -20px rgba(140,47,20,.45); }
+@keyframes blob {
+  0%   { border-radius: 48% 52% 40% 60% / 55% 45% 55% 45%; }
+  50%  { border-radius: 56% 44% 52% 48% / 46% 56% 44% 54%; }
+  100% { border-radius: 42% 58% 46% 54% / 58% 42% 58% 42%; }
+}
+.hero-logo { animation: float 7s ease-in-out infinite; filter: drop-shadow(0 14px 22px rgba(60,15,0,.35)); }
+@keyframes float { 50% { transform: translate(-50%, calc(-50% - 8px)); } }
+.hero-card { animation: bob 6s ease-in-out infinite; backdrop-filter: blur(4px); }
+.hero-card-2 { animation-delay: -3s; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+
+/* Wavy edges between bands of colour, drifting slowly like water */
+.stats, .section-tint, .section-dark { position: relative; }
+.stats::before, .section-tint::before, .section-dark::before,
+.stats::after, .section-tint::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 28px; z-index: 2; pointer-events: none;
+  background: inherit; background-color: inherit;
+  -webkit-mask: var(--wave) 0 0 / 1200px 28px repeat-x; mask: var(--wave) 0 0 / 1200px 28px repeat-x;
+  animation: drift 26s linear infinite;
+}
+.stats::before, .section-tint::before, .section-dark::before { bottom: calc(100% - 1px); }
+.stats::after, .section-tint::after { top: calc(100% - 1px); transform: scaleY(-1); animation-direction: reverse; }
+.section-tint::before, .section-tint::after { background: var(--tint); }
+.stats::before, .stats::after, .section-dark::before { background: var(--green); }
+@keyframes drift { to { -webkit-mask-position: 1200px 0; mask-position: 1200px 0; } }
+
+/* A small water line under every section heading */
+.section h2::after {
+  content: ""; display: block; width: 72px; height: 10px; margin-top: .7rem; background: var(--gold);
+  -webkit-mask: var(--squiggle) center / contain no-repeat; mask: var(--squiggle) center / contain no-repeat;
+}
+.section-dark h2::after { background: var(--gold); }
+
+/* Sections open like a ripple (ripple.js) */
+.section, .stats { position: relative; }
+.rp-wait { clip-path: circle(0 at 10% 10%); }
+.rp-rings, .tap-rings { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.rp-rings i, .tap-rings i {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; transform: translate(-50%, -50%); border-radius: 50%;
+  border: 1.5px solid rgba(240, 138, 36, .6); opacity: 0; animation: ring 2.4s cubic-bezier(.2,.6,.3,1) forwards;
+}
+.rp-rings i:nth-child(2), .tap-rings i:nth-child(2) { animation-delay: .25s; }
+.rp-rings i:nth-child(3), .tap-rings i:nth-child(3) { animation-delay: .5s; }
+@keyframes ring { 0% { opacity: .9; width: 6px; height: 6px; } 100% { opacity: 0; width: 460px; height: 460px; } }
+@keyframes tapring { 0% { opacity: .8; width: 4px; height: 4px; } 100% { opacity: 0; width: 120px; height: 120px; } }
+.tap-rings i { border-color: rgba(180, 68, 28, .4); animation: tapring 1.2s cubic-bezier(.2,.6,.3,1) forwards; }
+.tap-rings i:nth-child(2) { animation-delay: .18s; }
+.tap-rings i:nth-child(3) { display: none; }
+.section-dark .rp-rings i { border-color: rgba(255, 210, 160, .5); }
+
+/* Buttons ripple when pressed */
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn-ripple {
+  position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; z-index: -1;
+  background: rgba(255, 255, 255, .45); pointer-events: none; animation: btnrip .7s ease-out forwards;
+}
+.btn-ghost .btn-ripple { background: rgba(140, 47, 20, .2); }
+@keyframes btnrip { to { transform: scale(22); opacity: 0; } }
+
+/* Gentler, deeper cards */
+.card, .steps li { position: relative; overflow: hidden; transition: transform .35s cubic-bezier(.2,.7,.3,1), box-shadow .35s; }
+.card::before, .steps li::before {
+  content: ""; position: absolute; left: 0; top: 0; height: 3px; width: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--green-2)); transform: scaleX(0); transform-origin: left;
+  transition: transform .5s cubic-bezier(.2,.7,.3,1);
+}
+.card:hover, .steps li:hover { transform: translateY(-6px); box-shadow: 0 22px 40px -18px rgba(140,47,20,.35); }
+.card:hover::before, .steps li:hover::before { transform: scaleX(1); }
+.g { transition: transform .4s cubic-bezier(.2,.7,.3,1), box-shadow .4s; }
+.g:hover { transform: translateY(-4px); box-shadow: 0 20px 36px -18px rgba(60,20,5,.5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-shape, .hero-logo, .hero-card, .stats::before, .stats::after, .section-tint::before,
+  .section-tint::after, .section-dark::before { animation: none; }
+  .rp-wait { clip-path: none; }
+}
+@media print {
+  .rp-wait { clip-path: none !important; }
+  .pond, .rp-rings, .tap-rings, .stats::before, .stats::after, .section-tint::before,
+  .section-tint::after, .section-dark::before { display: none !important; }
+}
