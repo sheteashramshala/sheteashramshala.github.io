@@ -1,5 +1,5 @@
 // Data layer: Supabase when configured, otherwise a demo store in this browser.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=20261208204756';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=20261208205818';
 
 export const DEMO = !SUPABASE_URL || SUPABASE_URL.startsWith('YOUR_');
 

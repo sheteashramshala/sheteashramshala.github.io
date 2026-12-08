@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="images/logo-160.png" />
-  <link rel="stylesheet" href="styles.css?v=20261208204756" />
+  <link rel="stylesheet" href="styles.css?v=20261208205818" />
 </head>
 <body>
   <!--
@@ -95,102 +95,7 @@
         </div>
       </div>
 
-      <div class="scene" aria-hidden="true">
-        <svg viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice">
-          <defs>
-            <radialGradient id="glow" cx="1060" cy="250" r="240" gradientUnits="userSpaceOnUse" gradientTransform="translate(1060 250) scale(2.4 1) translate(-1060 -250)">
-              <stop offset="0" stop-color="#ffcf4a" stop-opacity=".7"/><stop offset=".45" stop-color="#f29100" stop-opacity=".28"/><stop offset="1" stop-color="#f29100" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3df"/><stop offset="1" stop-color="#f3d9b8"/></linearGradient>
-            <linearGradient id="wall2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dcc0"/><stop offset="1" stop-color="#e7c29d"/></linearGradient>
-            <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8471d"/><stop offset="1" stop-color="#9c3214"/></linearGradient>
-            <pattern id="tiles" width="16" height="10" patternUnits="userSpaceOnUse"><path d="M0 9.5h16M8 0v10" stroke="#7d260e" stroke-width="1.2" opacity=".45"/></pattern>
-          </defs>
-          <rect width="1600" height="400" fill="url(#glow)"/>
-          <circle cx="1060" cy="215" r="62" fill="#ffd24a"/>
-          <circle cx="1060" cy="215" r="92" fill="#ffd24a" opacity=".18"/>
-          <!-- birds -->
-          <g fill="none" stroke="#3a0a2b" stroke-width="2.4" stroke-linecap="round" opacity=".7">
-            <path d="M700 120q9-8 18 0q9-8 18 0"/><path d="M748 98q6-5 12 0q6-5 12 0"/><path d="M1240 140q7-6 14 0q7-6 14 0"/>
-          </g>
-          <!-- far hills -->
-          <path d="M0 300C140 262 260 276 380 288S640 250 800 262 1080 300 1240 270 1480 262 1600 280V400H0z" fill="#a8466e" opacity=".55"/>
-          <path d="M0 330C180 300 320 318 480 312S760 290 920 306 1260 296 1420 300 1560 312 1600 314V400H0z" fill="#7e2257" opacity=".8"/>
-          <!-- sugarcane rows, far left and right -->
-          <g stroke="#4c0d33" stroke-width="3" stroke-linecap="round" opacity=".55">
-            <path d="M40 352v-34M62 352v-40M84 352v-30M106 352v-38M128 352v-32M150 352v-42M172 352v-30"/>
-            <path d="M1420 352v-36M1442 352v-30M1464 352v-42M1486 352v-34M1508 352v-38M1530 352v-30M1552 352v-40"/>
-          </g>
-
-          <!-- neem tree, left -->
-          <g fill="#3a0a2b">
-            <path d="M372 362c4-40 2-74-6-104h14c-4 30-2 64 6 104z"/>
-            <circle cx="330" cy="240" r="46"/><circle cx="380" cy="214" r="56"/><circle cx="430" cy="244" r="44"/><circle cx="364" cy="266" r="40"/><circle cx="410" cy="272" r="34"/>
-          </g>
-
-          <!-- hostel (वसतिगृह), behind on the left -->
-          <g>
-            <rect x="520" y="226" width="250" height="136" fill="url(#wall2)"/>
-            <rect x="512" y="216" width="266" height="14" fill="#c9a07a"/>
-            <rect x="520" y="292" width="250" height="6" fill="#d8b38c"/>
-            <g fill="#5b1247">
-              <rect x="542" y="246" width="26" height="30" rx="2"/><rect x="590" y="246" width="26" height="30" rx="2"/><rect x="638" y="246" width="26" height="30" rx="2"/><rect x="686" y="246" width="26" height="30" rx="2"/><rect x="734" y="246" width="20" height="30" rx="2"/>
-              <rect x="542" y="314" width="26" height="30" rx="2"/><rect x="590" y="314" width="26" height="30" rx="2"/><rect x="686" y="314" width="26" height="30" rx="2"/><rect x="734" y="314" width="20" height="30" rx="2"/>
-              <rect x="636" y="310" width="30" height="52" rx="2"/>
-            </g>
-            <rect x="770" y="226" width="20" height="136" fill="#d9b48d"/>
-          </g>
-
-          <!-- flag -->
-          <g>
-            <rect x="808" y="168" width="5" height="194" fill="#f6e7d4"/>
-            <rect x="813" y="170" width="54" height="12" fill="#f29100"/>
-            <rect x="813" y="182" width="54" height="12" fill="#ffffff"/>
-            <rect x="813" y="194" width="54" height="12" fill="#2f8a3b"/>
-            <circle cx="840" cy="188" r="4" fill="none" stroke="#1f3b8f" stroke-width="1.6"/>
-            <rect x="798" y="356" width="25" height="8" fill="#e7c9a6"/>
-          </g>
-
-          <!-- school building (शाळा) with the seal on its gable -->
-          <g>
-            <rect x="880" y="252" width="420" height="110" fill="url(#wall)"/>
-            <rect x="1300" y="252" width="26" height="110" fill="#e4c29d"/>
-            <path d="M862 254L888 226H1318L1344 254z" fill="url(#roof)"/>
-            <path d="M862 254L888 226H1318L1344 254z" fill="url(#tiles)"/>
-            <rect x="862" y="252" width="482" height="7" fill="#7d260e"/>
-            <!-- verandah arches -->
-            <g fill="#5b1247">
-              <path d="M902 362v-56a18 18 0 0 1 36 0v56z"/><path d="M956 362v-56a18 18 0 0 1 36 0v56z"/><path d="M1010 362v-56a18 18 0 0 1 36 0v56z"/>
-              <path d="M1154 362v-56a18 18 0 0 1 36 0v56z"/><path d="M1208 362v-56a18 18 0 0 1 36 0v56z"/><path d="M1262 362v-56a18 18 0 0 1 28 0v56z"/>
-            </g>
-            <rect x="880" y="276" width="420" height="5" fill="#ecc9a2"/>
-            <!-- central gable -->
-            <rect x="1056" y="222" width="88" height="140" fill="#fff6e8"/>
-            <path d="M1046 226L1100 176L1154 226z" fill="url(#roof)"/>
-            <path d="M1046 226L1100 176L1154 226z" fill="url(#tiles)"/>
-            <image href="images/logo-160.png" x="1080" y="196" width="40" height="40"/>
-            <path d="M1080 362v-62a20 20 0 0 1 40 0v62z" fill="#4c0d33"/>
-            <rect x="1072" y="244" width="56" height="10" rx="2" fill="#f29100"/>
-            <rect x="1040" y="356" width="120" height="8" fill="#e7c9a6"/>
-          </g>
-
-          <!-- children walking to school -->
-          <g fill="#3a0a2b">
-            <g transform="translate(940 322)"><circle cx="9" cy="5" r="5.5"/><path d="M3 12h12l2 18h-4l-1 14h-3l-1-12-1 12H4l-1-14H-1z"/><rect x="13" y="13" width="9" height="12" rx="2" fill="#f29100"/></g>
-            <g transform="translate(972 328) scale(.86)"><circle cx="9" cy="5" r="5.5"/><path d="M3 12h12l3 20H0z"/><path d="M5 32h3v10H5zM11 32h3v10h-3z"/><rect x="13" y="13" width="9" height="12" rx="2" fill="#fecb00"/></g>
-          </g>
-
-          <!-- right tree -->
-          <g fill="#3a0a2b">
-            <path d="M1418 362c3-34 1-62-5-88h12c-3 26-1 54 5 88z"/>
-            <circle cx="1392" cy="258" r="34"/><circle cx="1428" cy="236" r="42"/><circle cx="1462" cy="262" r="32"/><circle cx="1420" cy="280" r="28"/>
-          </g>
-
-          <!-- ground and the path to the school door -->
-          <path d="M0 360C300 352 600 356 900 358S1400 352 1600 358V400H0z" fill="#3a0a2b"/>
-          <path d="M1060 362h80l60 38h-200z" fill="#6b2150"/>
-        </svg>
-      </div>
+      <div class="scene" aria-hidden="true"></div>
       <div class="hero-water" aria-hidden="true"></div>
     </section>
 
@@ -443,7 +348,7 @@
     <img alt="" /><p class="lb-cap"></p>
     <button class="lb-nav lb-next" type="button" aria-label="Next">›</button>
   </dialog>
-  <script src="script.js?v=20261208204756"></script>
-  <script src="ripple.js?v=20261208204756"></script>
+  <script src="script.js?v=20261208205818"></script>
+  <script src="ripple.js?v=20261208205818"></script>
 </body>
 </html>

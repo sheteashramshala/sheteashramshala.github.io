@@ -169,7 +169,11 @@ async function loadSiteContent() {
       img.className = 'scene-photo';
       img.alt = heroPhoto.caption_mr || 'शाळेची इमारत';
       img.decoding = 'async';
-      img.onload = () => document.querySelector('.hero').classList.add('has-photo');
+      // Only a large landscape photo replaces the drawing; small or tall pictures would look blurry or cropped.
+      img.onload = () => {
+        if (img.naturalWidth >= 1000 && img.naturalWidth / img.naturalHeight >= 1.25) document.querySelector('.hero').classList.add('has-photo');
+        else img.remove();
+      };
       img.src = heroPhoto.url;
       scene.append(img);
     }
