@@ -95,6 +95,16 @@ html[data-lang="en"] body [lang="mr"] { display: none !important; }
 }
 .pond { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: blur(1.2px); }
 
+/* A real photo of the school, when staff have uploaded one (शाळेची इमारत) */
+.scene-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; opacity: 0; transition: opacity .8s; }
+.hero.has-photo { background: var(--plum-deep); }
+.hero.has-photo .scene { height: clamp(300px, 40vw, 560px); }
+.hero.has-photo .scene svg { display: none; }
+.hero.has-photo .scene-photo { opacity: 1; }
+.hero.has-photo .scene::before, .hero.has-photo .scene::after { content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
+.hero.has-photo .scene::before { top: 0; height: 30%; background: linear-gradient(180deg, var(--plum-deep) 0%, rgba(76, 13, 51, .55) 45%, rgba(76, 13, 51, 0) 100%); }
+.hero.has-photo .scene::after { bottom: 0; height: 22%; background: linear-gradient(0deg, #4a0e36 0%, rgba(74, 14, 54, 0) 100%); }
+
 /* Key facts under the hero */
 .facts-strip { border-bottom: 1px solid var(--line); }
 .facts-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }

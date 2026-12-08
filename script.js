@@ -160,6 +160,19 @@ async function loadSiteContent() {
   if (gallery.length) {
     const urls = await Promise.all(gallery.map(g => fileUrl(g.file_path)));
     gallery.forEach((g, i) => { g.url = urls[i]; g.section ||= 'activities'; });
+
+    // The newest photo in "शाळेची इमारत" replaces the drawing at the top of the page.
+    const heroPhoto = gallery.find(g => g.section === 'building');
+    const scene = document.querySelector('.hero .scene');
+    if (heroPhoto && scene) {
+      const img = new Image();
+      img.className = 'scene-photo';
+      img.alt = heroPhoto.caption_mr || 'शाळेची इमारत';
+      img.decoding = 'async';
+      img.onload = () => document.querySelector('.hero').classList.add('has-photo');
+      img.src = heroPhoto.url;
+      scene.append(img);
+    }
     const lb = document.getElementById('lightbox');
     let current = [], pos = 0;
     const show = () => {
