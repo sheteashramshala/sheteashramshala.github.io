@@ -411,3 +411,8 @@ table.apps tbody tr:hover, table.apps tbody tr:focus { background: var(--tint); 
 .card > h2 { font-size: 1.25rem; margin-bottom: .8rem; }
 .nowrap { white-space: nowrap; }
 .login p.small a { font-weight: 600; }
+.pw-rule { text-align: left; font-size: .85rem; color: var(--muted); margin-top: -.4rem; line-height: 1.9; }
+.pw-rule span { display: inline-block; padding: 0 .5rem; border-radius: 999px; background: #f3ece6; margin: 0 .15rem .1rem 0; }
+.pw-rule span::before { content: "○ "; }
+.pw-rule span.ok { background: #e3f1e5; color: var(--ok); }
+.pw-rule span.ok::before { content: "✓ "; }

@@ -257,7 +257,8 @@ function renderSignup(done = false) {
       <p class="muted small">खाते तयार केल्यावर मुख्याध्यापकांच्या मंजुरीनंतरच वापरता येईल. / The account works after the headmaster approves it.</p>
       <label>पूर्ण नाव / Full name<input type="text" name="full_name" id="su-name" required maxlength="100" autocomplete="name" placeholder="उदा. श्री. सुनील रामदास पाटील"></label>
       <label>ईमेल / Email<input type="email" name="email" id="su-email" required autocomplete="username" inputmode="email" spellcheck="false"></label>
-      <label>पासवर्ड (किमान १० अक्षरे) / Password (10+ characters)<input type="password" name="password" id="su-pass" required minlength="10" autocomplete="new-password"></label>
+      <label>पासवर्ड / Password<input type="password" name="password" id="su-pass" required minlength="10" autocomplete="new-password" aria-describedby="pw-rule"></label>
+      <p class="pw-rule" id="pw-rule">किमान १० अक्षरे, आणि यात हवे: <span data-r="lower">लहान अक्षर a-z</span> <span data-r="upper">मोठे अक्षर A-Z</span> <span data-r="digit">अंक 0-9</span> <span data-r="symbol">चिन्ह @ # ! $</span> <span data-r="len">१०+ अक्षरे</span><br><small>Example / उदा.: Shala@2026x</small></p>
       <label>पासवर्ड पुन्हा / Password again<input type="password" name="password2" id="su-pass2" required minlength="10" autocomplete="new-password"></label>
       <button class="btn" type="submit">खाते तयार करा / Create account</button>
       <p class="form-error" role="alert"></p>
@@ -265,6 +266,11 @@ function renderSignup(done = false) {
     </form>`;
   document.getElementById('toLogin').onclick = e => { e.preventDefault(); renderLogin(); };
   const form = document.getElementById('signup');
+  const rules = { lower: /[a-z]/, upper: /[A-Z]/, digit: /[0-9]/, symbol: /[^A-Za-z0-9]/ };
+  form.password.addEventListener('input', () => {             // tick each rule as it is met
+    const v = form.password.value;
+    form.querySelectorAll('.pw-rule [data-r]').forEach(s => s.classList.toggle('ok', s.dataset.r === 'len' ? v.length >= 10 : rules[s.dataset.r].test(v)));
+  });
   form.onsubmit = async e => {
     e.preventDefault();
     const err = form.querySelector('.form-error');
@@ -273,7 +279,7 @@ function renderSignup(done = false) {
     const name = form.full_name.value.trim(), email = form.email.value.trim().toLowerCase(), pass = form.password.value;
     if (name.length < 3) return bad(form.full_name, 'पूर्ण नाव लिहा. / Please write your full name.');
     if (!isValidEmail(email)) return bad(form.email, MESSAGES.email);
-    if (pass.length < 10 || !/[0-9]/.test(pass) || !/[A-Za-z]/.test(pass)) return bad(form.password, 'पासवर्ड किमान १० अक्षरांचा, अक्षरे व अंक असलेला ठेवा. / Use at least 10 characters with letters and numbers.');
+    if (pass.length < 10 || !/[a-z]/.test(pass) || !/[A-Z]/.test(pass) || !/[0-9]/.test(pass) || !/[^A-Za-z0-9]/.test(pass)) return bad(form.password, 'पासवर्डमध्ये किमान १० अक्षरे हवीत: लहान अक्षर (a-z), मोठे अक्षर (A-Z), अंक (0-9) व चिन्ह (उदा. @ # ! $) प्रत्येकी किमान एक. उदा. Shala@2026x / Use 10+ characters with a small letter, a capital letter, a number and a symbol, e.g. Shala@2026x');
     if (pass !== form.password2.value) return bad(form.password2, 'दोन्ही पासवर्ड सारखे नाहीत. / The passwords do not match.');
     const btn = form.querySelector('button'); btn.disabled = true;
     try {
