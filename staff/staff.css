@@ -153,6 +153,9 @@ label.check { display: inline-flex !important; flex-direction: row !important; a
 .web-item { margin: 0; border: 1px solid var(--line); border-radius: 10px; padding: .5rem; display: flex; flex-direction: column; gap: .4rem; background: #fff; }
 .web-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
 .web-item .cap { font-size: .9rem; padding: .3rem .5rem; }
+.web-import { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; justify-content: space-between; padding: .8rem 1rem; margin-bottom: 1rem; border: 1px dashed var(--saffron); border-radius: var(--radius); background: var(--tint); }
+.web-import p { margin: 0; flex: 1 1 22rem; }
+.web-import small { display: block; color: var(--muted); }
 .web-actions { display: flex; justify-content: space-between; align-items: center; font-size: .85rem; }
 .hidden-item { opacity: .5; }
 .link.danger { color: var(--bad); }

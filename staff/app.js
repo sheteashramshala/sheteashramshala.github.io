@@ -1,9 +1,9 @@
-import { db, DEMO } from './db.js?v=20261208223455';
-import { SCHOOL, EXAMS, SUBJECTS, DOC_TYPES, GRADE_BANDS, GALLERY_SECTIONS } from './config.js?v=20261208223455';
-import { SECTIONS, ALL_FIELDS, CATEGORIES, APPLY_SECTIONS } from './fields.js?v=20261208223455';
-import { isValidEmail, MESSAGES } from './validate.js?v=20261208223455';
-import { inputFor } from './inputs.js?v=20261208223455';
-import { dateInWords, gradeInWords, nextLcNo } from './dakhla.js?v=20261208223455';
+import { db, DEMO } from './db.js?v=20261208224436';
+import { SCHOOL, EXAMS, SUBJECTS, DOC_TYPES, GRADE_BANDS, GALLERY_SECTIONS } from './config.js?v=20261208224436';
+import { SECTIONS, ALL_FIELDS, CATEGORIES, APPLY_SECTIONS } from './fields.js?v=20261208224436';
+import { isValidEmail, MESSAGES } from './validate.js?v=20261208224436';
+import { inputFor } from './inputs.js?v=20261208224436';
+import { dateInWords, gradeInWords, nextLcNo } from './dakhla.js?v=20261208224436';
 
 const app = document.getElementById('app');
 const bar = document.getElementById('bar');
@@ -1647,6 +1647,19 @@ async function renderReports() {
 
 // ---------------------------------------------------------------------
 //  वेबसाइट: photo gallery and downloadable forms on the public website
+// The school's own photos that ship with the website (images/school). Staff can bring them into the
+// gallery once, after which they can be deleted, hidden, moved or re-captioned like any upload.
+const BUILT_IN_PHOTOS = [
+  ['building', 'building', 'शाळेची इमारत व मैदान', 'School building and ground'],
+  ['gate', 'building', 'शाळेचे प्रवेशद्वार', 'School gate'],
+  ['corridor', 'building', 'थोर व्यक्तींची चित्रे असलेला व्हरांडा', 'Corridor with portraits of great personalities'],
+  ['mural', 'building', 'शाळेतील भित्तिचित्रे', 'Wall paintings at the school'],
+  ['hall', 'building', 'शाळेतील दालन', 'A room at the school'],
+  ['classroom-1', 'classrooms', 'वर्गखोली: फळा व व्याकरण तक्ते', 'Classroom: blackboard and grammar charts'],
+  ['classroom-2', 'classrooms', 'वर्गखोली: बाराखडी व भूमिती', 'Classroom: alphabet and geometry'],
+  ['numbers', 'classrooms', 'अंक व पाढे तक्ते', 'Number and times tables'],
+  ['clock', 'classrooms', 'घड्याळ व इंग्रजी अंक', 'Clock and number names'],
+];
 // ---------------------------------------------------------------------
 const webState = { section: '' };
 async function renderWebsite() {
@@ -1657,6 +1670,12 @@ async function renderWebsite() {
 
     <section class="card">
       <h2>फोटो गॅलरी<small>Photo gallery</small></h2>
+      ${gallery.some(g => BUILT_IN_PHOTOS.some(b => b[3] === g.caption_en)) ? '' : `
+      <div class="web-import">
+        <p><b>शाळेचे ${BUILT_IN_PHOTOS.length} मूळ फोटो वेबसाइटवर आहेत, पण येथे दिसत नाहीत.</b> ते येथे आणल्यावर त्यांना हटवता, लपवता किंवा विभाग बदलता येईल.
+          <small>The website's ${BUILT_IN_PHOTOS.length} built-in school photos are not listed here yet. Bring them here to delete, hide or move them.</small></p>
+        <button class="btn" type="button" id="gImport">मूळ फोटो येथे आणा / Bring them here</button>
+      </div>`}
       <form class="web-upload" id="gForm">
         <label class="web-section">वेबसाइटवरील विभाग / Section on the website
           <select name="section" required>
@@ -1679,9 +1698,9 @@ async function renderWebsite() {
           <input class="cap" data-k="caption_en" value="${esc(g.caption_en)}" placeholder="Caption (English)" maxlength="200">
           <div class="web-actions">
             <label class="check"><input type="checkbox" class="pub" ${g.published ? 'checked' : ''}> वेबसाइटवर दाखवा</label>
-            <button class="link danger g-del">हटवा</button>
+            <button class="btn small danger ghost g-del" type="button">🗑 हटवा / Delete</button>
           </div>
-        </figure>`).join('') : '<p class="muted small">या विभागात अजून फोटो नाहीत; वेबसाइटवर रंगीत चौकट दिसेल. / No photos yet; the website shows a coloured box.</p>'}</div>`;
+        </figure>`).join('') : '<p class="muted small">या विभागात अजून फोटो नाहीत; वेबसाइटवर “फोटो लवकरच” असे दिसेल. / No photos yet; the website says “photos coming soon”.</p>'}</div>`;
       }).join('')}
     </section>
 
@@ -1724,6 +1743,20 @@ async function renderWebsite() {
     </section>`;
 
   const busy = (form, on) => form.querySelector('button').disabled = on;
+  const imp = document.getElementById('gImport');
+  if (imp) imp.onclick = async () => {
+    imp.disabled = true;
+    try {
+      // Oldest first, so the building photo ends up newest and shows first on the website.
+      for (const [i, [file, section, mr, en]] of [...BUILT_IN_PHOTOS.entries()].reverse()) {
+        imp.textContent = `आणत आहे… ${BUILT_IN_PHOTOS.length - i}/${BUILT_IN_PHOTOS.length}`;
+        const res = await fetch(`../images/school/${file}.jpg`);
+        if (!res.ok) throw new Error('फोटो मिळाला नाही. / Could not load ' + file);
+        await db.addGalleryPhoto(await res.blob(), section, mr, en);
+      }
+      toast('मूळ फोटो गॅलरीत आले. / Built-in photos added to the gallery.'); renderWebsite();
+    } catch (ex) { toast(ex.message, 'err'); imp.disabled = false; imp.textContent = 'पुन्हा प्रयत्न करा / Try again'; }
+  };
   document.getElementById('gForm').onsubmit = async e => {
     e.preventDefault(); const f = e.target;
     if (!f.section.value) { toast('फोटो कोणत्या विभागात जाईल ते निवडा. / Choose the section.', 'err'); f.section.focus(); return; }

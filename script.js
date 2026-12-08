@@ -189,7 +189,10 @@ async function loadSiteContent() {
   const urls = await Promise.all(gallery.map(g => fileUrl(g.file_path)));
   gallery.forEach((g, i) => { g.url = g.thumb = urls[i]; });
   // The school building stays first; newer staff uploads come right after it.
-  const allPhotos = [SCHOOL_PHOTOS[0], ...gallery.filter(g => g.url), ...SCHOOL_PHOTOS.slice(1)];
+  // Once staff bring the built-in photos into the gallery (staff area → वेबसाइट), the gallery copies are used instead.
+  const imported = gallery.some(g => SCHOOL_PHOTOS.some(b => b.caption_en === g.caption_en));
+  const uploaded = gallery.filter(g => g.url);
+  const allPhotos = imported ? uploaded : [SCHOOL_PHOTOS[0], ...uploaded, ...SCHOOL_PHOTOS.slice(1)];
   let photos = allPhotos;
 
   // A newer building photo uploaded by staff replaces the one in the top window (large landscape only).
