@@ -13,6 +13,11 @@ function friendlyError(err) {
     return new Error('हा जनरल रजिस्टर क्रमांक आधीच वापरला आहे. / This GR number is already used.');
   }
   if (/Invalid login credentials/i.test(msg)) return new Error('ईमेल किंवा पासवर्ड चुकीचा आहे. / Wrong email or password.');
+  if (/already registered|already been registered|User already exists/i.test(msg)) return new Error('या ईमेलचे खाते आधीच आहे. लॉगिन करा. / An account with this email already exists: please log in.');
+  if (/Signups not allowed|signup.*disabled/i.test(msg)) return new Error('नवीन खाती सध्या बंद आहेत. मुख्याध्यापकांशी संपर्क साधा. / New accounts are switched off: ask the headmaster.');
+  if (/Password should be|weak password/i.test(msg)) return new Error('पासवर्ड किमान १० अक्षरांचा, अक्षरे व अंक असलेला ठेवा. / Use a password of at least 10 characters with letters and numbers.');
+  if (/at least one admin/i.test(msg)) return new Error('किमान एक मुख्याध्यापक (admin) असणे आवश्यक आहे. / At least one admin is needed.');
+  if (/cannot remove yourself/i.test(msg)) return new Error('तुम्ही स्वतःला काढू शकत नाही. / You cannot remove yourself.');
   if (/Email not confirmed/i.test(msg)) return new Error('हे खाते अजून पुष्टी (confirm) केलेले नाही. Supabase मध्ये Authentication → Users मध्ये हा user उघडून Confirm करा. / This account is not confirmed yet: confirm the user in Supabase → Authentication → Users.');
   if (/rate limit|too many/i.test(msg)) return new Error('खूप वेळा प्रयत्न झाले. ५ मिनिटांनी पुन्हा प्रयत्न करा. / Too many attempts, try again in 5 minutes.');
   if (/row-level security|permission denied/i.test(msg)) return new Error('ही क्रिया करण्याची परवानगी नाही. / You do not have permission to do this.');
@@ -46,6 +51,18 @@ async function supabaseBackend() {
       if (error) throw friendlyError(error);
     },
     async signOut() { await sb.auth.signOut(); },
+    // A new account stays locked until an admin approves it (supabase/staff-approval.sql).
+    async signUp(email, password, fullName) {
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
+      if (error) throw friendlyError(error);
+      if (data.user && !data.user.identities?.length) throw friendlyError({ message: 'User already registered' });
+      return { signedIn: Boolean(data.session) };
+    },
+    listPendingStaff: () => run(sb.rpc('pending_staff')),
+    listStaffMembers: () => run(sb.rpc('list_staff')),
+    approveStaff: (uid, role, name) => run(sb.rpc('approve_staff', { uid, new_role: role, name: name || null })),
+    setStaffRole: (uid, role) => run(sb.rpc('set_staff_role', { uid, new_role: role })),
+    removeAccount: uid => run(sb.rpc('remove_account', { uid })),
 
     listStudents: () => run(sb.from('students').select('*').order('grade').order('surname').order('first_name')),
     getStudent: id => run(sb.from('students').select('*').eq('id', id).single()),
@@ -218,6 +235,29 @@ function demoBackend() {
       localStorage.setItem(KEY_U, JSON.stringify({ email, name: email.split('@')[0] || 'Demo' }));
     },
     async signOut() { localStorage.removeItem(KEY_U); },
+    // Demo mode: a sign-up waits in this browser until approved on the Staff page.
+    async signUp(email, password, fullName) {
+      const p = load('demo_pending');
+      p.push({ user_id: crypto.randomUUID(), email, full_name: fullName, created_at: new Date().toISOString() });
+      store('demo_pending', p);
+      return { signedIn: false };
+    },
+    async listPendingStaff() { return load('demo_pending'); },
+    async listStaffMembers() {
+      const u = JSON.parse(localStorage.getItem(KEY_U) || 'null');
+      return [...(u ? [{ user_id: 'me', email: u.email, full_name: u.name, role: 'admin' }] : []), ...load('demo_staff')];
+    },
+    async approveStaff(uid, role, name) {
+      const p = load('demo_pending'), a = p.find(x => x.user_id === uid);
+      store('demo_pending', p.filter(x => x.user_id !== uid));
+      store('demo_staff', [...load('demo_staff'), { ...a, full_name: name || a.full_name, role }]);
+    },
+    async setStaffRole(uid, role) { store('demo_staff', load('demo_staff').map(s => s.user_id === uid ? { ...s, role } : s)); },
+    async removeAccount(uid) {
+      if (uid === 'me') throw friendlyError({ message: 'cannot remove yourself' });
+      store('demo_pending', load('demo_pending').filter(x => x.user_id !== uid));
+      store('demo_staff', load('demo_staff').filter(x => x.user_id !== uid));
+    },
 
     async listStudents() { return load(KEY_S).sort((a, b) => sortKey(a).localeCompare(sortKey(b))); },
     async getStudent(id) {

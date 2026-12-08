@@ -134,6 +134,7 @@ function renderBar() {
         ${tab('#/applications', 'प्रवेश अर्ज', 'Applications')}
         ${tab('#/enquiries', 'चौकशी', 'Enquiries')}
         ${tab('#/website', 'वेबसाइट', 'Website')}
+        ${isAdmin() ? tab('#/staff', 'कर्मचारी', 'Staff') : ''}
         ${isAdmin() ? tab('#/activity', 'नोंदी', 'Activity') : ''}
       </nav>
       ${route === '#/' || route === '' || route.startsWith('#/find') ? '' : `<form class="bar-search" id="barSearch" role="search">
@@ -171,6 +172,7 @@ async function route() {
     if (page === 'reports') return await renderReports();
     if (page === 'website') return await renderWebsite();
     if (page === 'activity') return await renderActivity();
+    if (page === 'staff') return await renderStaff();
     if (page === 'bonafide') return await renderBonafide(id);
     if (page === 'lc') return await renderLc(id);
     if (page === 'attendance') return await renderAttendance();
@@ -208,8 +210,10 @@ function renderLogin() {
       <label>पासवर्ड / Password<input type="password" name="password" required autocomplete="current-password"></label>
       <button class="btn" type="submit">लॉगिन / Log in</button>
       <p class="form-error" role="alert"></p>
+      <p class="small">नवीन शिक्षक/कर्मचारी? <a href="#" id="toSignup">खाते तयार करा</a><br><span class="muted">New staff member? <a href="#" id="toSignup2">Create an account</a></span></p>
       <a class="muted small" href="../">← मुख्य वेबसाइट / Main website</a>
     </form>`;
+  document.getElementById('toSignup').onclick = document.getElementById('toSignup2').onclick = e => { e.preventDefault(); renderSignup(); };
   const form = document.getElementById('login');
   form.onsubmit = async e => {
     e.preventDefault();
@@ -234,12 +238,61 @@ function renderLogin() {
   };
 }
 
+function renderSignup(done = false) {
+  bar.innerHTML = '';
+  if (done) {
+    app.innerHTML = `<div class="card login">
+      <img class="login-logo" src="../images/logo-160.png" alt="">
+      <h1>खाते तयार झाले<small>Account created</small></h1>
+      <p>मुख्याध्यापकांनी मंजुरी दिल्यानंतर तुम्ही याच ईमेल व पासवर्डने लॉगिन करू शकाल. त्यांना कळवा.</p>
+      <p class="muted small">You can log in with this email and password once the headmaster approves your account. Please let them know.</p>
+      <button class="btn" id="back">लॉगिन पान / Login page</button></div>`;
+    document.getElementById('back').onclick = renderLogin;
+    return;
+  }
+  app.innerHTML = `
+    <form class="card login" id="signup" novalidate>
+      <img class="login-logo" src="../images/logo-160.png" alt="">
+      <h1>नवीन कर्मचारी खाते<small>New staff account</small></h1>
+      <p class="muted small">खाते तयार केल्यावर मुख्याध्यापकांच्या मंजुरीनंतरच वापरता येईल. / The account works after the headmaster approves it.</p>
+      <label>पूर्ण नाव / Full name<input type="text" name="full_name" id="su-name" required maxlength="100" autocomplete="name" placeholder="उदा. श्री. सुनील रामदास पाटील"></label>
+      <label>ईमेल / Email<input type="email" name="email" id="su-email" required autocomplete="username" inputmode="email" spellcheck="false"></label>
+      <label>पासवर्ड (किमान १० अक्षरे) / Password (10+ characters)<input type="password" name="password" id="su-pass" required minlength="10" autocomplete="new-password"></label>
+      <label>पासवर्ड पुन्हा / Password again<input type="password" name="password2" id="su-pass2" required minlength="10" autocomplete="new-password"></label>
+      <button class="btn" type="submit">खाते तयार करा / Create account</button>
+      <p class="form-error" role="alert"></p>
+      <a class="small" href="#" id="toLogin">← लॉगिन / Back to login</a>
+    </form>`;
+  document.getElementById('toLogin').onclick = e => { e.preventDefault(); renderLogin(); };
+  const form = document.getElementById('signup');
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const err = form.querySelector('.form-error');
+    form.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+    const bad = (el, msg) => { el.classList.add('invalid'); el.focus(); err.textContent = msg; };
+    const name = form.full_name.value.trim(), email = form.email.value.trim().toLowerCase(), pass = form.password.value;
+    if (name.length < 3) return bad(form.full_name, 'पूर्ण नाव लिहा. / Please write your full name.');
+    if (!isValidEmail(email)) return bad(form.email, MESSAGES.email);
+    if (pass.length < 10 || !/[0-9]/.test(pass) || !/[A-Za-z]/.test(pass)) return bad(form.password, 'पासवर्ड किमान १० अक्षरांचा, अक्षरे व अंक असलेला ठेवा. / Use at least 10 characters with letters and numbers.');
+    if (pass !== form.password2.value) return bad(form.password2, 'दोन्ही पासवर्ड सारखे नाहीत. / The passwords do not match.');
+    const btn = form.querySelector('button'); btn.disabled = true;
+    try {
+      const r = await db.signUp(email, pass, name);
+      if (r.signedIn) { user = await db.currentUser(); route(); } else renderSignup(true);
+    } catch (ex) { err.textContent = ex.message; btn.disabled = false; }
+  };
+}
+
 function renderNotStaff() {
   bar.innerHTML = '';
-  app.innerHTML = `<div class="card login"><h1>प्रवेश नाही<small>No access</small></h1>
-    <p>${esc(user.email)} हे खाते कर्मचारी यादीत नाही. मुख्याध्यापकांशी संपर्क साधा.</p>
-    <p class="muted">This account is not on the staff list. Ask the admin to add it.</p>
-    <button class="btn" id="out">बाहेर पडा / Log out</button></div>`;
+  app.innerHTML = `<div class="card login">
+    <img class="login-logo" src="../images/logo-160.png" alt="">
+    <h1>मंजुरीची प्रतीक्षा<small>Waiting for approval</small></h1>
+    <p><b>${esc(user.email)}</b> हे खाते तयार आहे. मुख्याध्यापकांनी “कर्मचारी” पानावर मंजुरी दिल्यावर तुम्ही शाळेची माहिती पाहू शकाल.</p>
+    <p class="muted small">Your account is ready. You can use the staff area once the headmaster approves it on the Staff page.</p>
+    <button class="btn" id="again">पुन्हा तपासा / Check again</button>
+    <button class="btn ghost" id="out">बाहेर पडा / Log out</button></div>`;
+  document.getElementById('again').onclick = async () => { user = await db.currentUser(); route(); };
   document.getElementById('out').onclick = async () => { await db.signOut(); user = null; route(); };
 }
 
@@ -860,6 +913,56 @@ async function renderApplication(id) {
     admitFrom = { appId: id, appNo: a.app_no, data };
     location.hash = '#/new';
   };
+}
+
+// ---------------------------------------------------------------------
+//  कर्मचारी / Staff (admin only): approve new accounts, change roles, remove
+// ---------------------------------------------------------------------
+async function renderStaff() {
+  if (!isAdmin()) { location.hash = '#/'; return; }
+  const [pending, members] = await Promise.all([db.listPendingStaff(), db.listStaffMembers()]);
+  const roleSel = (r, attrs = '') => `<select ${attrs}><option value="teacher" ${r === 'teacher' ? 'selected' : ''}>शिक्षक / Teacher</option><option value="admin" ${r === 'admin' ? 'selected' : ''}>मुख्याध्यापक / Admin</option></select>`;
+  const day = iso => iso ? fmtDate(iso.slice(0, 10)) : '—';
+  app.innerHTML = `
+    <div class="page-head"><h1>कर्मचारी<small>Staff accounts</small></h1></div>
+    <section class="card">
+      <h2>मंजुरीची प्रतीक्षा <small>Waiting for approval (${pending.length})</small></h2>
+      ${pending.length ? `<div class="table-wrap"><table class="list staff-table"><thead><tr>
+          <th>नाव<small>Name</small></th><th>ईमेल<small>Email</small></th><th>खाते तयार<small>Signed up</small></th><th>भूमिका<small>Role</small></th><th></th></tr></thead>
+        <tbody>${pending.map(p => `<tr data-id="${esc(p.user_id)}">
+          <td><input class="p-name" value="${esc(p.full_name)}" maxlength="100" aria-label="नाव / Name"></td><td>${esc(p.email)}</td><td>${esc(day(p.created_at))}</td>
+          <td>${roleSel('teacher', 'class="p-role" aria-label="भूमिका / Role"')}</td>
+          <td class="right nowrap"><button class="btn small" data-approve>✓ मंजूर / Approve</button>
+            <button class="btn small danger ghost" data-reject>नाकारा / Turn down</button></td></tr>`).join('')}</tbody></table></div>`
+        : `<p class="muted">कोणीही प्रतीक्षेत नाही. नवीन शिक्षकांना सांगा: लॉगिन पानावर “खाते तयार करा” दाबा.<br><small>No one is waiting. New staff create an account from the login page.</small></p>`}
+    </section>
+    <section class="card">
+      <h2>सध्याचे कर्मचारी <small>Current staff (${members.length})</small></h2>
+      <div class="table-wrap"><table class="list staff-table"><thead><tr>
+        <th>नाव<small>Name</small></th><th>ईमेल<small>Email</small></th><th>शेवटचे लॉगिन<small>Last login</small></th><th>भूमिका<small>Role</small></th><th></th></tr></thead>
+      <tbody>${members.map(m => { const me = m.email === user.email; return `<tr data-id="${esc(m.user_id)}">
+        <td><b>${esc(m.full_name)}</b>${me ? ' <span class="pill">तुम्ही / You</span>' : ''}</td><td>${esc(m.email)}</td><td>${esc(day(m.last_sign_in_at))}</td>
+        <td>${me ? (m.role === 'admin' ? 'मुख्याध्यापक / Admin' : 'शिक्षक / Teacher') : roleSel(m.role, 'class="m-role" aria-label="भूमिका / Role"')}</td>
+        <td class="right">${me ? '' : '<button class="btn small danger ghost" data-remove>काढा / Remove</button>'}</td></tr>`; }).join('')}</tbody></table></div>
+      <p class="muted small">शिक्षक: विद्यार्थी, हजेरी, गुण, दाखले, अर्ज व वेबसाइट. मुख्याध्यापक: याशिवाय विद्यार्थी हटवणे, नोंदी व कर्मचारी.<br>
+        Teachers: students, attendance, marks, certificates, applications and website. Admins also delete students, see the activity log and manage staff.</p>
+    </section>`;
+
+  const act = async (fn, msg) => { try { await fn(); toast(msg); renderStaff(); } catch (ex) { toast(ex.message, 'err'); } };
+  app.querySelectorAll('[data-approve]').forEach(b => b.onclick = () => {
+    const tr = b.closest('tr');
+    act(() => db.approveStaff(tr.dataset.id, tr.querySelector('.p-role').value, tr.querySelector('.p-name').value.trim()), 'मंजूर केले. / Approved.');
+  });
+  app.querySelectorAll('[data-reject]').forEach(b => b.onclick = () => {
+    const tr = b.closest('tr');
+    if (confirm('हे खाते हटवायचे का? / Delete this account?')) act(() => db.removeAccount(tr.dataset.id), 'हटवले. / Removed.');
+  });
+  app.querySelectorAll('.m-role').forEach(s => s.onchange = () => act(() => db.setStaffRole(s.closest('tr').dataset.id, s.value), 'भूमिका बदलली. / Role changed.'));
+  app.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => {
+    const tr = b.closest('tr');
+    if (confirm(`${tr.querySelector('b').textContent} यांचे खाते काढायचे का? त्यांनी केलेल्या नोंदी तशाच राहतील.\nRemove this person's account? Their past entries stay.`))
+      act(() => db.removeAccount(tr.dataset.id), 'खाते काढले. / Account removed.');
+  });
 }
 
 // ---------------------------------------------------------------------

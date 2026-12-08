@@ -406,3 +406,8 @@ table.apps tbody tr:hover, table.apps tbody tr:focus { background: var(--tint); 
 .apply-done .actions { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-bottom: .8rem; }
 @media (max-width: 600px) { .apply-intro { flex-direction: column; } .apply-logo { width: 56px; height: 56px; } .app-head { grid-template-columns: 1fr; } }
 .table-wrap { overflow-x: auto; padding: 0; }
+.staff-table input, .staff-table select { font: inherit; padding: .35rem .5rem; border: 1px solid var(--line); border-radius: 6px; max-width: 100%; }
+.staff-table td { vertical-align: middle; }
+.card > h2 { font-size: 1.25rem; margin-bottom: .8rem; }
+.nowrap { white-space: nowrap; }
+.login p.small a { font-weight: 600; }
