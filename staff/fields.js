@@ -90,3 +90,11 @@ export const SECTIONS = [
 ];
 
 export const ALL_FIELDS = SECTIONS.flatMap(s => s.fields);
+
+// Online admission form (forms/apply.html): fields only the school fills in are left out.
+export const APPLY_SKIP = ['gr_no', 'admission_date', 'roll_no', 'photo_path', 'status', 'hostel_join_date', 'room_no'];
+export const APPLY_SECTIONS = SECTIONS
+  .filter(sec => !sec.editOnly)
+  .map(sec => ({ ...sec, fields: sec.fields.filter(f => !APPLY_SKIP.includes(f.key) && !f.editOnly)
+    .map(f => f.key === 'grade' ? { ...f, mr: 'प्रवेश हवी ती इयत्ता', en: 'Grade applying for' } : f) }))
+  .filter(sec => sec.fields.length);

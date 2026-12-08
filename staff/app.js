@@ -1,7 +1,8 @@
 import { db, DEMO } from './db.js';
 import { SCHOOL, EXAMS, SUBJECTS, DOC_TYPES, GRADE_BANDS, GALLERY_SECTIONS } from './config.js';
-import { SECTIONS, ALL_FIELDS, CATEGORIES } from './fields.js';
+import { SECTIONS, ALL_FIELDS, CATEGORIES, APPLY_SECTIONS } from './fields.js';
 import { isValidEmail, MESSAGES } from './validate.js';
+import { inputFor } from './inputs.js';
 import { dateInWords, gradeInWords, nextLcNo } from './dakhla.js';
 
 const app = document.getElementById('app');
@@ -119,7 +120,7 @@ function renderBar() {
   if (!user || user.notStaff) { bar.innerHTML = ''; return; }
   const route = location.hash || '#/';
   const tab = (href, mr, en) =>
-    `<a href="${href}" class="${route === href || (href !== '#/' && route.startsWith(href)) ? 'on' : ''}">${mr}<small>${en}</small></a>`;
+    `<a href="${href}" class="${route === href || (href !== '#/' && route.startsWith(href)) || (href === '#/applications' && route.startsWith('#/application/')) ? 'on' : ''}">${mr}<small>${en}</small></a>`;
   bar.innerHTML = `
     <div class="bar-inner">
       <a class="bar-brand" href="#/"><img class="seal-img" src="../images/logo-160.png" alt=""><span>कर्मचारी विभाग<small>Staff area</small></span></a>
@@ -130,6 +131,7 @@ function renderBar() {
         ${tab('#/register', 'मासिक हजेरी', 'Monthly register')}
         ${tab('#/results', 'निकाल', 'Results')}
         ${tab('#/reports', 'अहवाल', 'Reports')}
+        ${tab('#/applications', 'प्रवेश अर्ज', 'Applications')}
         ${tab('#/enquiries', 'चौकशी', 'Enquiries')}
         ${tab('#/website', 'वेबसाइट', 'Website')}
         ${isAdmin() ? tab('#/activity', 'नोंदी', 'Activity') : ''}
@@ -174,6 +176,8 @@ async function route() {
     if (page === 'attendance') return await renderAttendance();
     if (page === 'register') return await renderRegister();
     if (page === 'enquiries') return await renderEnquiries();
+    if (page === 'applications') return await renderApplications();
+    if (page === 'application') return await renderApplication(id);
     location.hash = '#/';
   } catch (err) {
     app.innerHTML = `<div class="card error"><p>${esc(err.message)}</p><a class="btn" href="#/">मागे जा / Back</a></div>`;
@@ -348,28 +352,12 @@ async function renderList() {
 // ---------------------------------------------------------------------
 //  Admission form (new / edit)
 // ---------------------------------------------------------------------
-function inputFor(f, value) {
-  const req = f.required ? 'required' : '';
-  const v = value ?? (f.default !== undefined && f.type !== 'checkbox' ? f.default : '');
-  switch (f.type) {
-    case 'select':
-      return `<select name="${f.key}" ${req}><option value="">— निवडा —</option>${f.options.map(([o, l]) =>
-        `<option value="${esc(o)}" ${String(o) === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
-    case 'textarea': return `<textarea name="${f.key}" rows="2" ${req}>${esc(v)}</textarea>`;
-    case 'checkbox': {
-      const checked = value === undefined || value === null ? f.default : value;
-      return `<input type="checkbox" name="${f.key}" ${checked ? 'checked' : ''}>`;
-    }
-    case 'date': return `<input type="date" name="${f.key}" value="${esc(v)}" ${req}>`;
-    case 'number': return `<input type="number" min="0" step="1" name="${f.key}" value="${esc(v)}" ${req}>`;
-    case 'tel': return `<input type="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" title="${MESSAGES.mobile}" name="${f.key}" value="${esc(v)}" ${req}>`;
-    case 'aadhaar': return `<input type="text" inputmode="numeric" maxlength="14" pattern="[0-9 ]{12,14}" title="१२ अंकी आधार क्रमांक / 12-digit Aadhaar" name="${f.key}" value="${esc(v)}" autocomplete="off" ${req}>`;
-    default: return `<input type="text" name="${f.key}" value="${esc(v)}" ${req}>`;
-  }
-}
 
+let admitFrom = null;              // { appId, data } when admitting an online application
 async function renderForm(id) {
-  const s = id ? await db.getStudent(id) : {};
+  const from = id ? null : admitFrom;
+  admitFrom = null;
+  const s = id ? await db.getStudent(id) : from ? { ...from.data, admission_date: todayISO(), hostel_join_date: from.data.hostel_resident === false ? null : todayISO() } : {};
   const editing = Boolean(id);
   let newPhoto = null;            // Blob chosen in this form
   let removePhoto = false;
@@ -379,6 +367,8 @@ async function renderForm(id) {
     <div class="page-head">
       <h1>${editing ? 'माहिती बदला' : 'नवीन प्रवेश'}<small>${editing ? 'Edit student' : 'New admission'}</small></h1>
     </div>
+    ${from ? `<p class="card note">ऑनलाइन अर्ज क्र. <b>${esc(from.appNo)}</b> मधील माहिती भरली आहे. जनरल रजिस्टर क्रमांक, हजेरी क्रमांक व फोटो भरा, कागदपत्रांशी माहिती जुळवा आणि जतन करा.
+      <small class="muted">Filled from online application no. ${esc(from.appNo)}. Add the GR no., roll no. and photo, check against the documents, then save.</small></p>` : ''}
     <form id="sform" class="student-form" novalidate>
       ${SECTIONS.filter(sec => editing || !sec.editOnly).map(sec => `
         <fieldset class="card">
@@ -401,7 +391,7 @@ async function renderForm(id) {
         </fieldset>`).join('')}
       <div class="form-foot">
         <p class="form-error" role="alert"></p>
-        <a class="btn ghost" href="${editing ? `#/student/${esc(id)}` : '#/'}">रद्द करा / Cancel</a>
+        <a class="btn ghost" href="${editing ? `#/student/${esc(id)}` : from ? `#/application/${esc(from.appId)}` : '#/'}">रद्द करा / Cancel</a>
         <button class="btn" type="submit">जतन करा / Save</button>
       </div>
     </form>`;
@@ -466,6 +456,7 @@ async function renderForm(id) {
         saved = await db.saveStudent({ ...saved, photo_path: null });
       }
       students = null;
+      if (from) await db.updateApplication(from.appId, { status: 'accepted', student_id: saved.id });
       toast('माहिती जतन झाली. / Saved.');
       location.hash = `#/student/${saved.id}`;
     } catch (ex) {
@@ -768,6 +759,107 @@ async function renderEnquiries() {
       renderEnquiries();
     } catch (ex) { toast(ex.message, 'err'); }
   });
+}
+
+// ---------------------------------------------------------------------
+//  Online admission applications (प्रवेश अर्ज), sent by parents from the website
+// ---------------------------------------------------------------------
+const appState = { show: 'new' };
+const APP_STATUS = { new: ['नवीन', 'New', ''], accepted: ['प्रवेश दिला', 'Admitted', 'green'], rejected: ['नाकारला', 'Not admitted', 'grey'] };
+const appName = a => [a.data.surname, a.data.first_name, a.data.father_name].filter(Boolean).join(' ');
+const appPill = a => { const [mr, en, cls] = APP_STATUS[a.status] || APP_STATUS.new; return `<span class="pill ${cls}">${mr} / ${en}</span>`; };
+const when = iso => new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+async function renderApplications() {
+  const all = await db.listApplications();
+  const count = st => all.filter(a => a.status === st).length;
+  const shown = all.filter(a => !appState.show || a.status === appState.show);
+  app.innerHTML = `
+    <div class="page-head"><h1>प्रवेश अर्ज<small>Online admission applications</small></h1>
+      <div class="actions"><a class="btn ghost" href="../forms/apply.html" target="_blank" rel="noopener">अर्ज पाहा <small>Open the public form</small></a></div></div>
+    <div class="filters card">
+      <select id="aShow">
+        ${[['new', `नवीन (${count('new')}) / New`], ['accepted', `प्रवेश दिला (${count('accepted')}) / Admitted`], ['rejected', `नाकारले (${count('rejected')}) / Not admitted`], ['', `सर्व (${all.length}) / All`]]
+          .map(([v, l]) => `<option value="${v}" ${appState.show === v ? 'selected' : ''}>${l}</option>`).join('')}
+      </select>
+    </div>
+    ${shown.length ? `<div class="card table-wrap"><table class="list apps"><thead><tr>
+        <th>अर्ज क्र.<small>No.</small></th><th>विद्यार्थी<small>Student</small></th><th>इयत्ता<small>Grade</small></th>
+        <th>गाव<small>Village</small></th><th>मोबाईल<small>Mobile</small></th><th>दिनांक<small>Received</small></th><th>स्थिती<small>Status</small></th></tr></thead>
+      <tbody>${shown.map(a => `<tr data-id="${esc(a.id)}" tabindex="0">
+        <td><b>${esc(a.app_no)}</b></td><td><b>${esc(appName(a))}</b><br><small class="muted">${a.data.gender === 'F' ? 'मुलगी' : 'मुलगा'} · ${esc(a.academic_year)}</small></td>
+        <td>${esc(a.data.grade)}</td><td>${esc(a.data.village || '—')}</td><td>${esc(a.data.parent_mobile)}</td>
+        <td class="small">${esc(when(a.created_at))}</td><td>${appPill(a)}</td></tr>`).join('')}</tbody></table></div>`
+      : `<div class="card empty">या यादीत अर्ज नाहीत. / No applications here.<br><small class="muted">पालक वेबसाइटवरील “ऑनलाइन प्रवेश अर्ज” भरून अर्ज पाठवतात. / Parents apply with the online form on the website.</small></div>`}`;
+  document.getElementById('aShow').onchange = e => { appState.show = e.target.value; renderApplications(); };
+  const go = tr => tr && (location.hash = `#/application/${tr.dataset.id}`);
+  app.querySelector('tbody')?.addEventListener('click', e => go(e.target.closest('tr')));
+  app.querySelector('tbody')?.addEventListener('keydown', e => { if (e.key === 'Enter') go(e.target.closest('tr')); });
+}
+
+async function renderApplication(id) {
+  const a = await db.getApplication(id);
+  const d = a.data;
+  app.innerHTML = `
+    <div class="page-head no-print">
+      <a href="#/applications" class="back">← अर्ज / Applications</a>
+      <div class="actions">
+        ${a.status !== 'accepted' ? `<button class="btn" id="admit">प्रवेश द्या <small>Admit as student</small></button>` : ''}
+        ${a.student_id ? `<a class="btn" href="#/student/${esc(a.student_id)}">विद्यार्थी पाहा <small>Open student</small></a>` : ''}
+        <button class="btn ghost" data-print>छापा <small>Print</small></button>
+      </div>
+    </div>
+    <div class="card app-head no-print">
+      <div><h1>${esc(appName(a))}<small>अर्ज क्र. ${esc(a.app_no)} · ${esc(a.academic_year)} · इयत्ता ${esc(d.grade)} · ${esc(when(a.created_at))}</small></h1></div>
+      ${appPill(a)}
+      <div class="actions">
+        <a class="btn small" href="tel:+91${esc(d.parent_mobile)}">📞 ${esc(d.parent_mobile)}</a>
+        <a class="btn small ghost" href="https://wa.me/91${esc(d.parent_mobile)}" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <label class="field wide"><span class="label">शाळेची नोंद <small>School's note (not seen by the parent)</small></span>
+        <textarea id="appNote" rows="2" maxlength="1000">${esc(a.staff_note || '')}</textarea></label>
+      <div class="actions">
+        <button class="btn small ghost" id="saveNote">नोंद जतन करा / Save note</button>
+        ${a.status === 'new' ? '<button class="btn small ghost" id="reject">नाकारा / Not admitted</button>' : ''}
+        ${a.status === 'rejected' ? '<button class="btn small ghost" id="reopen">पुन्हा नवीन / Mark new</button>' : ''}
+        <button class="btn small danger ghost" id="delApp">हटवा / Delete</button>
+      </div>
+    </div>
+    <article class="print-form">
+      ${letterheadHtml()}
+      <div class="pf-title">
+        <h2>प्रवेश अर्ज (ऑनलाइन) <small>अर्ज क्र. ${esc(a.app_no)} · शैक्षणिक वर्ष ${esc(a.academic_year)} · दिनांक ${esc(fmtDate(a.created_at.slice(0, 10)))}</small></h2>
+        <div class="pf-photo">फोटो</div>
+      </div>
+      ${APPLY_SECTIONS.map(sec => `
+        <h3>${sec.title}</h3>
+        <table class="pf-table"><tbody>
+          ${sec.fields.map(f => `<tr><th>${f.mr}</th><td>${esc(optionLabel(f, d[f.key]))}</td></tr>`).join('')}
+        </tbody></table>`).join('')}
+      <p class="pf-declare">पालकांनी ऑनलाइन अर्जात माहिती खरी असल्याचे जाहीर केले आहे व वापरास संमती दिली आहे.</p>
+      <div class="pf-sign"><div>पालकाची सही</div><div>वर्गशिक्षकाची सही</div><div>मुख्याध्यापकाची सही व शिक्का</div></div>
+    </article>`;
+
+  const set = async (patch, msg) => {
+    try { await db.updateApplication(id, patch); toast(msg); renderApplication(id); } catch (ex) { toast(ex.message, 'err'); }
+  };
+  document.getElementById('saveNote').onclick = () => set({ staff_note: document.getElementById('appNote').value.trim() || null }, 'नोंद जतन झाली. / Note saved.');
+  const rej = document.getElementById('reject');
+  if (rej) rej.onclick = () => confirm('हा अर्ज “नाकारला” म्हणून ठेवायचा का? / Mark as not admitted?') && set({ status: 'rejected' }, 'जतन झाले. / Saved.');
+  const re = document.getElementById('reopen');
+  if (re) re.onclick = () => set({ status: 'new' }, 'जतन झाले. / Saved.');
+  document.getElementById('delApp').onclick = async () => {
+    if (!confirm(`अर्ज क्र. ${a.app_no} कायमचा हटवायचा का? / Delete this application permanently?`)) return;
+    try { await db.deleteApplication(id); toast('हटवले. / Deleted.'); location.hash = '#/applications'; } catch (ex) { toast(ex.message, 'err'); }
+  };
+  const admit = document.getElementById('admit');
+  if (admit) admit.onclick = () => {
+    const data = Object.fromEntries(Object.entries(d).filter(([k]) => ALL_FIELDS.some(f => f.key === k)));
+    if (data.grade) data.grade = Number(data.grade);
+    if (data.annual_income) data.annual_income = Number(data.annual_income);
+    admitFrom = { appId: id, appNo: a.app_no, data };
+    location.hash = '#/new';
+  };
 }
 
 // ---------------------------------------------------------------------

@@ -95,6 +95,12 @@ async function supabaseBackend() {
     setEnquiryStatus: (id, status) => run(sb.from('enquiries').update({ status }).eq('id', id)),
     deleteEnquiry: id => run(sb.from('enquiries').delete().eq('id', id)),
 
+    // Online admission applications (sent by parents from forms/apply.html)
+    listApplications: () => run(sb.from('applications').select('*').order('created_at', { ascending: false })),
+    getApplication: id => run(sb.from('applications').select('*').eq('id', id).single()),
+    updateApplication: (id, patch) => run(sb.from('applications').update(patch).eq('id', id)),
+    deleteApplication: id => run(sb.from('applications').delete().eq('id', id)),
+
     // Marks for a whole academic year (result cards, reports)
     getMarksForYear: year => run(sb.from('marks').select('*').eq('academic_year', year)),
 
@@ -290,6 +296,21 @@ function demoBackend() {
     },
     async deleteEnquiry(id) {
       store(KEY_E, load(KEY_E).filter(e => e.id !== id));
+    },
+
+    async listApplications() {
+      return load('demo_applications').sort((a, b) => b.created_at.localeCompare(a.created_at));
+    },
+    async getApplication(id) {
+      const a = load('demo_applications').find(x => x.id === id);
+      if (!a) throw new Error('अर्ज सापडला नाही. / Application not found.');
+      return a;
+    },
+    async updateApplication(id, patch) {
+      store('demo_applications', load('demo_applications').map(a => a.id === id ? { ...a, ...patch } : a));
+    },
+    async deleteApplication(id) {
+      store('demo_applications', load('demo_applications').filter(a => a.id !== id));
     },
 
 
