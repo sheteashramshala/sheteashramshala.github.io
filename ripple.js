@@ -8,7 +8,8 @@
   const printing = matchMedia('print');
 
   // ---------- 1. Pond in the hero ----------
-  const hero = document.querySelector('.hero');
+  const heroSection = document.querySelector('.hero');
+  const hero = document.querySelector('.hero-water') || heroSection;     // the pond itself
   if (hero && document.createElement('canvas').getContext) {
     const cv = document.createElement('canvas');
     cv.className = 'pond'; cv.setAttribute('aria-hidden', 'true');
@@ -53,8 +54,8 @@
       for (let y = 1; y < H - 1; y++) for (let x = 1, i = y * W + 1; x < W - 1; x++, i++) {
         const light = (cur[i - 1] - cur[i + 1]) + (cur[i - W] - cur[i + W]);   // light from the top left
         const p = i * 4;
-        if (light > 0) { d[p] = 255; d[p + 1] = 246; d[p + 2] = 228; d[p + 3] = Math.min(200, light * 3.2); }
-        else { d[p] = 150; d[p + 1] = 60; d[p + 2] = 22; d[p + 3] = Math.min(80, -light * 1.2); }
+        if (light > 0) { d[p] = 255; d[p + 1] = 214; d[p + 2] = 150; d[p + 3] = Math.min(150, light * 2.4); }
+        else { d[p] = 18; d[p + 1] = 0; d[p + 2] = 12; d[p + 3] = Math.min(90, -light * 1.3); }
       }
       ctx.putImageData(img, 0, 0);
     };
@@ -68,16 +69,21 @@
     };
     function start() { if (!running && visible && !document.hidden) { running = true; requestAnimationFrame(frame); } }
 
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(hero);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(heroSection);
     document.addEventListener('visibilitychange', start);
 
-    const local = e => { const r = hero.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    // The pointer anywhere over the hero stirs the pond below the same spot.
+    const local = e => {
+      const r = hero.getBoundingClientRect();
+      const y = e.clientY - r.top;
+      return [e.clientX - r.left, y >= 0 ? y : hero.clientHeight * (0.25 + Math.random() * 0.3)];
+    };
     let lastMove = 0;
-    hero.addEventListener('pointermove', e => {
-      if (e.pointerType === 'touch' || e.timeStamp - lastMove < 45) return;
-      lastMove = e.timeStamp; drop(...local(e), 2, 160);
+    heroSection.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch' || e.timeStamp - lastMove < 70) return;
+      lastMove = e.timeStamp; drop(...local(e), 2, 70);
     });
-    hero.addEventListener('pointerdown', e => drop(...local(e), 4, 700));
+    heroSection.addEventListener('pointerdown', e => { if (!e.target.closest('a, button')) drop(...local(e), 4, 700); });
 
     // Scrolling stirs the water: drops along the bottom edge, stronger when scrolling faster.
     let lastY = scrollY, lastDrop = 0;
@@ -85,7 +91,7 @@
       const dy = Math.abs(scrollY - lastY);
       if (!visible || dy < 4 || e.timeStamp - lastDrop < 140) return;
       lastY = scrollY; lastDrop = e.timeStamp;
-      drop(Math.random() * hero.clientWidth, hero.clientHeight * (0.6 + Math.random() * 0.35), 3, Math.min(380, 80 + dy * 4));
+      drop(Math.random() * hero.clientWidth, hero.clientHeight * (0.2 + Math.random() * 0.6), 3, Math.min(380, 80 + dy * 4));
     }, { passive: true });
 
     // Now and then a leaf or raindrop falls on the pond.

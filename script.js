@@ -65,16 +65,6 @@ setLang(getSavedLang() || 'mr');
 // ===== Footer year =====
 document.getElementById('year').textContent = new Date().getFullYear();
 
-// ===== Reveal sections on scroll =====
-const revealEls = document.querySelectorAll('.section .container > *, .stats-grid > div');
-revealEls.forEach(el => el.classList.add('reveal'));
-const io = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
-  });
-}, { threshold: 0.12 });
-revealEls.forEach(el => io.observe(el));
-
 // ===== Contact form =====
 // Enquiries go to the school's database (Supabase, see SETUP.md), where staff
 // see them under "चौकशी / Enquiries". In demo mode they are kept in this browser.
