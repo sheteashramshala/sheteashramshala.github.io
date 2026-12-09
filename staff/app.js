@@ -1,9 +1,9 @@
-import { db, DEMO } from './db.js?v=20261209201832';
-import { SCHOOL, EXAMS, SUBJECTS, DOC_TYPES, GRADE_BANDS, GALLERY_SECTIONS, VIDEO_MAX_MB, isVideo, posterPath } from './config.js?v=20261209201832';
-import { SECTIONS, ALL_FIELDS, CATEGORIES, APPLY_SECTIONS } from './fields.js?v=20261209201832';
-import { isValidEmail, MESSAGES } from './validate.js?v=20261209201832';
-import { inputFor } from './inputs.js?v=20261209201832';
-import { dateInWords, gradeInWords, nextLcNo } from './dakhla.js?v=20261209201832';
+import { db, DEMO } from './db.js?v=20261209202043';
+import { SCHOOL, EXAMS, SUBJECTS, DOC_TYPES, GRADE_BANDS, GALLERY_SECTIONS, VIDEO_MAX_MB, isVideo, posterPath } from './config.js?v=20261209202043';
+import { SECTIONS, ALL_FIELDS, CATEGORIES, APPLY_SECTIONS } from './fields.js?v=20261209202043';
+import { isValidEmail, MESSAGES } from './validate.js?v=20261209202043';
+import { inputFor } from './inputs.js?v=20261209202043';
+import { dateInWords, gradeInWords, nextLcNo } from './dakhla.js?v=20261209202043';
 
 const app = document.getElementById('app');
 const bar = document.getElementById('bar');
@@ -1687,10 +1687,28 @@ const BUILT_IN_PHOTOS = [
 // ---------------------------------------------------------------------
 const webState = { section: '' };
 async function renderWebsite() {
-  const [gallery, downloads, news] = await Promise.all([db.listGallery(), db.listDownloads(), db.listNews()]);
+  const [all, downloads, news] = await Promise.all([db.listGallery(), db.listDownloads(), db.listNews()]);
+  // The big photo at the top of the website is a gallery row in the hidden section 'hero' (newest one wins).
+  const heroes = all.filter(g => g.section === 'hero'), gallery = all.filter(g => g.section !== 'hero');
+  const hero = heroes[0];
   app.innerHTML = `
     <div class="page-head"><h1>वेबसाइट<small>Photos, news and downloads on the public website</small></h1>
       <div class="actions"><a class="btn ghost" href="../#school" target="_blank" rel="noopener">वेबसाइट पहा ↗ <small>View website</small></a></div></div>
+
+    <section class="card web-hero">
+      <h2>वेबसाइटवरील मुख्य फोटो<small>Big photo at the top of the website</small></h2>
+      <div class="web-hero-row">
+        <img src="${esc(hero ? db.publicUrl(hero.file_path) : '../images/school/building.jpg')}" alt="सध्याचा मुख्य फोटो / Current top photo">
+        <div>
+          <p>${hero ? 'तुम्ही निवडलेला फोटो दिसत आहे.' : 'शाळेच्या इमारतीचा मूळ फोटो दिसत आहे.'}
+            <small>${hero ? 'Showing the photo you chose.' : 'Showing the original school building photo.'} आडवा (landscape) फोटो सर्वात चांगला दिसतो. / A wide (landscape) photo looks best.</small></p>
+          <label class="btn" for="heroFile">फोटो बदला / Change photo</label>
+          <input type="file" id="heroFile" accept="image/*" hidden>
+          ${hero ? '<button class="btn ghost" type="button" id="heroReset">मूळ फोटो परत लावा / Use original</button>' : ''}
+          <p class="muted small">खालील गॅलरीतील कोणताही फोटो “⭐ मुख्य फोटो” दाबूनही येथे लावता येतो. / Or press “⭐ मुख्य फोटो” on any gallery photo below.</p>
+        </div>
+      </div>
+    </section>
 
     <section class="card">
       <h2>फोटो गॅलरी<small>Photo gallery</small></h2>
@@ -1737,6 +1755,7 @@ async function renderWebsite() {
           <input class="cap" data-k="caption_en" value="${esc(g.caption_en)}" placeholder="Caption (English)" maxlength="200">
           <div class="web-actions">
             <label class="check"><input type="checkbox" class="pub" ${g.published ? 'checked' : ''}> वेबसाइटवर दाखवा</label>
+            ${isVideo(g.file_path) ? '' : '<button class="btn small ghost g-hero" type="button" title="वेबसाइटच्या वरच्या मोठ्या जागी लावा / Use as the big top photo">⭐ मुख्य फोटो</button>'}
             <button class="btn small danger ghost g-del" type="button">🗑 हटवा / Delete</button>
           </div>
         </figure>`).join('') : '<p class="muted small">या विभागात अजून फोटो नाहीत; वेबसाइटवर “फोटो लवकरच” असे दिसेल. / No photos yet; the website says “photos coming soon”.</p>'}</div>`;
@@ -1782,6 +1801,24 @@ async function renderWebsite() {
     </section>`;
 
   const busy = (form, on) => form.querySelector('button').disabled = on;
+  // Save a new top photo, then remove the older ones so only one is kept.
+  const setHero = async (blob, caption_mr, caption_en) => {
+    await db.addGalleryPhoto(blob, 'hero', caption_mr || null, caption_en || null);
+    for (const old of heroes) await db.deleteGallery(old);
+    toast('मुख्य फोटो बदलला. / Top photo changed.'); renderWebsite();
+  };
+  document.getElementById('heroFile').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      if (!file.type.startsWith('image/')) throw new Error('फक्त फोटो चालतात. / Photos only.');
+      await setHero(await resizeImage(file, 1800));
+    } catch (ex) { toast(ex.message, 'err'); }
+  };
+  const heroReset = document.getElementById('heroReset');
+  if (heroReset) heroReset.onclick = async () => {
+    try { for (const old of heroes) await db.deleteGallery(old); toast('मूळ फोटो परत लावला. / Original photo restored.'); renderWebsite(); }
+    catch (ex) { toast(ex.message, 'err'); }
+  };
   const imp = document.getElementById('gImport');
   if (imp) imp.onclick = async () => {
     imp.disabled = true;
@@ -1840,6 +1877,15 @@ async function renderWebsite() {
     };
     fig.querySelector('.pub').onchange = async e => {
       try { await db.updateGallery(id, { published: e.target.checked }); fig.classList.toggle('hidden-item', !e.target.checked); } catch (ex) { toast(ex.message, 'err'); }
+    };
+    const heroBtn = fig.querySelector('.g-hero');
+    if (heroBtn) heroBtn.onclick = async () => {
+      heroBtn.disabled = true;
+      try {
+        const res = await fetch(db.publicUrl(item.file_path));
+        if (!res.ok) throw new Error('फोटो मिळाला नाही. / Could not load the photo.');
+        await setHero(await res.blob(), item.caption_mr, item.caption_en);
+      } catch (ex) { toast(ex.message, 'err'); heroBtn.disabled = false; }
     };
     fig.querySelector('.g-del').onclick = async () => {
       if (!confirm(isVideo(item.file_path) ? 'हा व्हिडिओ हटवायचा का? / Delete this video?' : 'हा फोटो हटवायचा का? / Delete this photo?')) return;

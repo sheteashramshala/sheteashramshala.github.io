@@ -1,5 +1,5 @@
 // Data layer: Supabase when configured, otherwise a demo store in this browser.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, isVideo, posterPath, videoExt } from './config.js?v=20261209201832';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, isVideo, posterPath, videoExt } from './config.js?v=20261209202043';
 
 export const DEMO = !SUPABASE_URL || SUPABASE_URL.startsWith('YOUR_');
 

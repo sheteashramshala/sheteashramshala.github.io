@@ -419,3 +419,10 @@ table.apps tbody tr:hover, table.apps tbody tr:focus { background: var(--tint); 
 .pw-rule span::before { content: "○ "; }
 .pw-rule span.ok { background: #e3f1e5; color: var(--ok); }
 .pw-rule span.ok::before { content: "✓ "; }
+
+/* Top photo of the website */
+.web-hero-row { display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap; }
+.web-hero-row img { width: min(100%, 360px); aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.web-hero-row > div { flex: 1 1 260px; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.web-hero-row p { flex-basis: 100%; margin: 0; }
+.web-hero-row label.btn { cursor: pointer; }

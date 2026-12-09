@@ -180,18 +180,15 @@ async function loadSiteContent() {
     if (config.isVideo(g.file_path)) { g.video = g.url; g.url = g.thumb = await fileUrl(config.posterPath(g.file_path)); }
   }));
   // Every photo comes from the staff gallery (staff area → वेबसाइट), in the order staff set there.
-  const allPhotos = gallery.filter(g => g.url);
+  const allPhotos = gallery.filter(g => g.url && g.section !== 'hero');
   let photos = allPhotos;
 
-  // A newer building photo uploaded by staff replaces the one in the top window (large landscape only).
-  const heroPhoto = gallery.find(g => g.section === 'building' && g.url && !g.video);
+  // The big top photo: the one staff chose (staff area → वेबसाइट → मुख्य फोटो), else the built-in building photo.
+  const heroPhoto = gallery.find(g => g.section === 'hero' && g.url);
   if (heroPhoto) {
-    const probe = new Image();
-    probe.onload = () => {
-      if (probe.naturalWidth < 1000 || probe.naturalWidth / probe.naturalHeight < 1.25) return;
-      document.querySelector('.photo-slot').style.backgroundImage = `url("${heroPhoto.url}")`;
-    };
-    probe.src = heroPhoto.url;
+    const slot = document.querySelector('.photo-slot');
+    slot.style.backgroundImage = `url("${heroPhoto.url}")`;
+    slot.style.backgroundPosition = 'center';
   }
 
   const grid = document.getElementById('gallery');

@@ -1,9 +1,9 @@
 // Online admission form (ऑनलाइन प्रवेश अर्ज), filled by parents on the website.
 // The application goes to the school's database through submit_application(),
 // which checks every field again. Staff see it under "अर्ज / Applications".
-import { SCHOOL, SUPABASE_URL, SUPABASE_ANON_KEY, DOC_TYPES } from '../staff/config.js?v=20261209201832';
-import { APPLY_SECTIONS } from '../staff/fields.js?v=20261209201832';
-import { inputFor } from '../staff/inputs.js?v=20261209201832';
+import { SCHOOL, SUPABASE_URL, SUPABASE_ANON_KEY, DOC_TYPES } from '../staff/config.js?v=20261209202043';
+import { APPLY_SECTIONS } from '../staff/fields.js?v=20261209202043';
+import { inputFor } from '../staff/inputs.js?v=20261209202043';
 
 const DEMO = SUPABASE_URL.startsWith('YOUR_');
 const DRAFT = 'apply_draft';          // kept only until this browser tab is closed
