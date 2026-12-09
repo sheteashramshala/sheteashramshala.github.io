@@ -162,19 +162,6 @@ async function loadSiteContent() {
     fileUrl = async path => `${config.SUPABASE_URL}/storage/v1/object/public/public-site/${path.split('/').map(encodeURIComponent).join('/')}`;
   }
 
-  // Photos: the school's own photos (kept with the website) plus any that staff upload.
-  const SCHOOL_PHOTOS = [
-    ['building', 'building', 'शाळेची इमारत व मैदान', 'School building and ground'],
-    ['gate', 'building', 'शाळेचे प्रवेशद्वार', 'School gate'],
-    ['corridor', 'building', 'थोर व्यक्तींची चित्रे असलेला व्हरांडा', 'Corridor with portraits of great personalities'],
-    ['mural', 'building', 'शाळेतील भित्तिचित्रे', 'Wall paintings at the school'],
-    ['hall', 'building', 'शाळेतील दालन', 'A room at the school'],
-    ['classroom-1', 'classrooms', 'वर्गखोली: फळा व व्याकरण तक्ते', 'Classroom: blackboard and grammar charts'],
-    ['classroom-2', 'classrooms', 'वर्गखोली: बाराखडी व भूमिती', 'Classroom: alphabet and geometry'],
-    ['numbers', 'classrooms', 'अंक व पाढे तक्ते', 'Number and times tables'],
-    ['clock', 'classrooms', 'घड्याळ व इंग्रजी अंक', 'Clock and number names'],
-  ].map(([f, section, mr, en]) => ({ url: `images/school/${f}.jpg`, thumb: `images/school/${f}-sm.jpg`, section, caption_mr: mr, caption_en: en }));
-
   // Tabs above the photos. 'building' is the staff upload section for the campus.
   const TABS = [
     ['all', 'सर्व', 'All'],
@@ -188,11 +175,8 @@ async function loadSiteContent() {
 
   const urls = await Promise.all(gallery.map(g => fileUrl(g.file_path)));
   gallery.forEach((g, i) => { g.url = g.thumb = urls[i]; });
-  // The school building stays first; newer staff uploads come right after it.
-  // Once staff bring the built-in photos into the gallery (staff area → वेबसाइट), the gallery copies are used instead.
-  const imported = gallery.some(g => SCHOOL_PHOTOS.some(b => b.caption_en === g.caption_en));
-  const uploaded = gallery.filter(g => g.url);
-  const allPhotos = imported ? uploaded : [SCHOOL_PHOTOS[0], ...uploaded, ...SCHOOL_PHOTOS.slice(1)];
+  // Every photo comes from the staff gallery (staff area → वेबसाइट), in the order staff set there.
+  const allPhotos = gallery.filter(g => g.url);
   let photos = allPhotos;
 
   // A newer building photo uploaded by staff replaces the one in the top window (large landscape only).
