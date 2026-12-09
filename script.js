@@ -139,9 +139,56 @@ form.addEventListener('submit', async e => {
 const escHtml = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const bi = (mr, en) => `<span lang="mr">${escHtml(mr || en)}</span><span lang="en">${escHtml(en || mr)}</span>`;
 
+// ===== Text the admin changed in the staff area (वेबसाइट मजकूर) =====
+// The page's own HTML is the built-in text; saved text replaces it piece by piece.
+// Everything is inserted as escaped text, never as HTML.
+function applySiteText(c, telHref) {
+  const has = v => v && (String(v.mr || '').trim() || String(v.en || '').trim());
+  const icon = name => `<svg class="i"><use href="#i-${escHtml(name)}"/></svg>`;
+  const set = (key, html) => document.querySelectorAll(`[data-site="${key}"]`).forEach(el => { el.innerHTML = html; });
+  const text = (key, v) => document.querySelectorAll(`[data-site="${key}"]`).forEach(el => { el.innerHTML = bi(v?.mr, v?.en); el.hidden = !has(v); });
+  // Rows the admin left empty are skipped (the icon and type choices alone don't count as content).
+  const rows = list => (list || []).filter(r => Object.entries(r).some(([k, v]) => k !== 'icon' && k !== 'kind' && (typeof v === 'string' ? v.trim() : has(v))));
+
+  text('header.brand', c.header.brand); text('header.place', c.header.place);
+  text('hero.eyebrow', c.hero.eyebrow); text('hero.lead', c.hero.lead);
+  set('hero.title', `<span lang="mr">${escHtml(c.hero.title.mr)} <em>${escHtml(c.hero.title_em.mr)}</em></span><span lang="en">${escHtml(c.hero.title.en || c.hero.title.mr)} <em>${escHtml(c.hero.title_em.en || c.hero.title_em.mr)}</em></span>`);
+  set('hero.facts', rows(c.hero.facts).map(f => `<li><b>${bi(f.big?.mr, f.big?.en)}</b>${bi(f.small?.mr, f.small?.en)}</li>`).join(''));
+  text('about.intro', c.about.intro);
+  set('about.features', rows(c.about.features).map(f => `<li>${icon(f.icon || 'check')}${bi(f.text?.mr, f.text?.en)}</li>`).join(''));
+  set('dates.items', rows(c.dates.items).map(d => `
+    <article class="news-card"><time><b>${escHtml(d.day)}</b>${bi(d.month?.mr, d.month?.en)}</time><h3>${bi(d.title?.mr, d.title?.en)}</h3></article>`).join(''));
+  set('admissions.steps', rows(c.admissions.steps).map(x => `<li>${bi(x.text?.mr, x.text?.en)}</li>`).join(''));
+  set('admissions.docs', rows(c.admissions.docs).map(x => `<li>${icon('check')}${bi(x.text?.mr, x.text?.en)}</li>`).join(''));
+  text('admissions.note', c.admissions.note);
+  set('trust.name', `<b>${bi(c.trust.name.mr, c.trust.name.en)}</b>`);
+  set('trust.facts', rows(c.trust.facts).map(f => `<div><dt>${bi(f.label?.mr, f.label?.en)}</dt><dd>${bi(f.value?.mr, f.value?.en)}</dd></div>`).join(''));
+  set('trust.people', rows(c.trust.people).map(p => `<li><span>${bi(p.name?.mr, p.name?.en)}</span><em>${bi(p.role?.mr, p.role?.en)}</em></li>`).join(''));
+  set('contact.items', `
+    <li>${icon('pin')}<div><b>${bi('शाळेचा पत्ता', 'School address')}</b> <span>${bi(c.contact.address.mr, c.contact.address.en)}</span></div></li>` +
+    rows(c.contact.items).filter(x => String(x.value || '').trim()).map(x => {
+      const email = x.kind === 'email', v = String(x.value).trim();
+      const href = email ? 'mailto:' + v : telHref(v);
+      return `<li>${icon(email ? 'mail' : 'phone')}<div><b>${bi(x.label?.mr, x.label?.en)}</b><a href="${escHtml(href)}">${escHtml(v)}</a>${has(x.note) ? `<small>${bi(x.note.mr, x.note.en)}</small>` : ''}</div></li>`;
+    }).join(''));
+  text('footer.name', c.footer.name); text('footer.line', c.footer.line); text('footer.runby', c.footer.runby);
+}
+
 async function loadSiteContent() {
   const config = await import('./staff/config.js');
   let gallery, downloads, news, fileUrl;
+  // Saved website text (null until the admin saves once).
+  const siteText = import('./staff/site-content.js').then(async m => {
+    let saved;
+    if (config.SUPABASE_URL.startsWith('YOUR_')) saved = JSON.parse(localStorage.getItem('demo_site_content') || 'null');
+    else {
+      const res = await fetch(`${config.SUPABASE_URL}/rest/v1/site_content?select=data&slot=eq.main`, {
+        headers: { apikey: config.SUPABASE_ANON_KEY, Authorization: `Bearer ${config.SUPABASE_ANON_KEY}` },
+      }).catch(() => null);
+      saved = res?.ok ? (await res.json())[0]?.data : null;
+    }
+    if (saved) applySiteText(m.withDefaults(saved), m.telHref);
+  }).catch(() => { /* keep the built-in text */ });
   if (config.SUPABASE_URL.startsWith('YOUR_')) {
     // Demo mode: the staff area keeps everything in this browser.
     const pub = list => JSON.parse(localStorage.getItem(list) || '[]').filter(x => x.published)
@@ -240,7 +287,8 @@ async function loadSiteContent() {
   lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
   lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
 
-  // News: newest first, at most 6, shown as cards before the fixed "important dates" cards.
+  // News: newest first, at most 6, shown as cards before the "important dates" cards (which may be redrawn by the saved text first).
+  await siteText;
   news.sort((a, b) => b.news_date.localeCompare(a.news_date));
   const newsBox = document.getElementById('news-list');
   if (news.length) {

@@ -1,9 +1,10 @@
-import { db, DEMO } from './db.js?v=20261209202043';
-import { SCHOOL, EXAMS, SUBJECTS, DOC_TYPES, GRADE_BANDS, GALLERY_SECTIONS, VIDEO_MAX_MB, isVideo, posterPath } from './config.js?v=20261209202043';
-import { SECTIONS, ALL_FIELDS, CATEGORIES, APPLY_SECTIONS } from './fields.js?v=20261209202043';
-import { isValidEmail, MESSAGES } from './validate.js?v=20261209202043';
-import { inputFor } from './inputs.js?v=20261209202043';
-import { dateInWords, gradeInWords, nextLcNo } from './dakhla.js?v=20261209202043';
+import { db, DEMO } from './db.js?v=20261209225204';
+import { SCHOOL, EXAMS, SUBJECTS, DOC_TYPES, GRADE_BANDS, GALLERY_SECTIONS, VIDEO_MAX_MB, isVideo, posterPath } from './config.js?v=20261209225204';
+import { SECTIONS, ALL_FIELDS, CATEGORIES, APPLY_SECTIONS } from './fields.js?v=20261209225204';
+import { SITE_SCHEMA, withDefaults } from './site-content.js?v=20261209225204';
+import { isValidEmail, MESSAGES } from './validate.js?v=20261209225204';
+import { inputFor } from './inputs.js?v=20261209225204';
+import { dateInWords, gradeInWords, nextLcNo } from './dakhla.js?v=20261209225204';
 
 const app = document.getElementById('app');
 const bar = document.getElementById('bar');
@@ -195,6 +196,7 @@ async function route() {
     if (page === 'result') return await renderResults(id);
     if (page === 'reports') return await renderReports();
     if (page === 'website') return await renderWebsite();
+    if (page === 'site-text') return await renderSiteText();
     if (page === 'activity') return await renderActivity();
     if (page === 'staff') return await renderStaff();
     if (page === 'bonafide') return await renderBonafide(id);
@@ -1670,6 +1672,109 @@ async function renderReports() {
 }
 
 // ---------------------------------------------------------------------
+//  वेबसाइट मजकूर: every text on the public page (names, numbers, address, email, lists), admin only.
+//  The form is built from SITE_SCHEMA (site-content.js); the whole text is saved as one record.
+// ---------------------------------------------------------------------
+let siteDraft = null, siteDirty = false;
+window.addEventListener('beforeunload', e => { if (siteDirty && location.hash === '#/site-text') e.preventDefault(); });
+
+async function renderSiteText() {
+  if (!isAdmin()) { app.innerHTML = '<div class="card error"><p>वेबसाइटवरील मजकूर फक्त मुख्याध्यापक (admin) बदलू शकतात. / Only the admin can change the website text.</p></div>'; return; }
+  if (!siteDraft || !siteDirty) { const saved = await db.getSiteContent(); siteDraft = withDefaults(saved); siteDraft._saved = !!saved; }
+  const d = siteDraft;
+  const val = path => path.split('.').reduce((o, k) => o?.[k], d);
+  const biInputs = (f, path, v) => {
+    const box = (lang, ph) => f.long
+      ? `<textarea rows="2" data-path="${path}.${lang}" placeholder="${ph}" maxlength="1000">${esc(v?.[lang])}</textarea>`
+      : `<input data-path="${path}.${lang}" value="${esc(v?.[lang])}" placeholder="${ph}" maxlength="300">`;
+    return `<div class="st-bi">${box('mr', 'मराठी')}${box('en', 'English')}</div>`;
+  };
+  const input = (f, path) => {
+    const v = val(path);
+    if (f.t === 'text') return `<input data-path="${path}" value="${esc(v)}" maxlength="120" ${f.k === 'value' ? 'inputmode="text" spellcheck="false"' : ''}>`;
+    if (f.t === 'select') return `<select data-path="${path}">${f.options.map(([k, l]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+    return biInputs(f, path, v);
+  };
+  const field = (f, path) => {
+    if (f.t !== 'list') return `<label class="st-field"><span>${f.mr} <small>${f.en}</small></span>${input(f, path)}</label>`;
+    const items = val(path) || [];
+    return `<div class="st-list" data-list="${path}">
+      <h3>${f.mr} <small>${f.en} · ${items.length}</small></h3>
+      ${items.map((_, i) => `
+      <div class="st-row">
+        <span class="st-num">${i + 1}</span>
+        <div class="st-row-fields">${f.item.map(x => `<label class="st-field ${x.t === 'select' || x.t === 'text' ? 'st-short' : ''}"><span>${x.mr} <small>${x.en}</small></span>${input(x, `${path}.${i}.${x.k}`)}</label>`).join('')}</div>
+        <div class="st-row-btns">
+          <button type="button" class="btn small ghost" data-move="${path}|${i}|-1" ${i === 0 ? 'disabled' : ''} aria-label="वर / Up">↑</button>
+          <button type="button" class="btn small ghost" data-move="${path}|${i}|1" ${i === items.length - 1 ? 'disabled' : ''} aria-label="खाली / Down">↓</button>
+          <button type="button" class="btn small danger ghost" data-remove="${path}|${i}" aria-label="काढा / Remove">🗑</button>
+        </div>
+      </div>`).join('')}
+      <button type="button" class="btn small" data-add="${path}">＋ ${f.add}</button>
+    </div>`;
+  };
+  app.innerHTML = `
+    <div class="page-head"><h1>वेबसाइटवरील मजकूर<small>Text on the public website: names, phone numbers, address, email and lists</small></h1>
+      <div class="actions"><a class="btn ghost" href="#/website">← वेबसाइट <small>Photos & news</small></a>
+        <a class="btn ghost" href="../" target="_blank" rel="noopener">वेबसाइट पहा ↗ <small>View website</small></a></div></div>
+    <p class="muted">बदल करा आणि खालील <b>जतन करा</b> दाबा; वेबसाइटवर लगेच दिसेल. रिकामी ओळ वेबसाइटवर दिसत नाही. इंग्रजी रिकामे ठेवले तर तिथेही मराठी दिसेल.
+      <small>Make changes and press Save; the website updates at once. Empty rows are not shown. If English is empty, the Marathi text is shown.</small></p>
+    <nav class="st-jump">${SITE_SCHEMA.map(sec => `<a href="#st-${sec.id}" data-jump="st-${sec.id}">${sec.mr}</a>`).join('')}</nav>
+    ${SITE_SCHEMA.map(sec => `
+    <section class="card st-sec" id="st-${sec.id}">
+      <h2>${sec.mr}<small>${sec.en}</small></h2>
+      ${sec.fields.map(f => field(f, `${sec.id}.${f.k}`)).join('')}
+    </section>`).join('')}
+    <div class="st-save">
+      <span class="st-state">${siteDirty ? '● न जतन केलेले बदल / Unsaved changes' : d._saved ? 'सर्व बदल जतन आहेत. / All changes saved.' : 'वेबसाइटवर मूळ मजकूर आहे. / The website shows its original text.'}</span>
+      ${d._saved ? '<button type="button" class="btn ghost" id="stReset">मूळ मजकूर परत आणा <small>Restore original</small></button>' : ''}
+      <button type="button" class="btn" id="stSave">जतन करा <small>Save</small></button>
+    </div>`;
+
+  const setPath = (path, v) => { const ks = path.split('.'); const last = ks.pop(); ks.reduce((o, k) => o[k], d)[last] = v; };
+  const markDirty = () => { siteDirty = true; app.querySelector('.st-state').textContent = '● न जतन केलेले बदल / Unsaved changes'; };
+  const redraw = () => { const y = scrollY; renderSiteText().then(() => scrollTo(0, y)); };
+  app.querySelectorAll('[data-path]').forEach(el => el.addEventListener('input', () => { setPath(el.dataset.path, el.value); markDirty(); }));
+  app.querySelectorAll('[data-jump]').forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.jump).scrollIntoView({ behavior: 'smooth' }); });
+  const blankItem = path => {
+    const [secId, k] = path.split('.');
+    const f = SITE_SCHEMA.find(s => s.id === secId).fields.find(x => x.k === k);
+    return Object.fromEntries(f.item.map(x => [x.k, x.t === 'select' ? x.options[0][0] : x.t === 'text' ? '' : { mr: '', en: '' }]));
+  };
+  app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { val(b.dataset.add).push(blankItem(b.dataset.add)); siteDirty = true; redraw(); });
+  app.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => {
+    const [path, i] = b.dataset.remove.split('|');
+    if (!confirm('ही ओळ काढायची का? / Remove this row?')) return;
+    val(path).splice(Number(i), 1); siteDirty = true; redraw();
+  });
+  app.querySelectorAll('[data-move]').forEach(b => b.onclick = () => {
+    const [path, i, dir] = b.dataset.move.split('|'); const list = val(path), a = Number(i), z = a + Number(dir);
+    [list[a], list[z]] = [list[z], list[a]]; siteDirty = true; redraw();
+  });
+  document.getElementById('stSave').onclick = async () => {
+    // Check phone numbers and emails before saving.
+    for (const it of d.contact.items) {
+      const v = String(it.value || '').trim(); if (!v) continue;
+      if (it.kind === 'email' && !isValidEmail(v)) { toast(`ईमेल चुकीचा वाटतो: ${v} / This email looks wrong.`, 'err'); return; }
+      if (it.kind === 'phone' && v.replace(/\D/g, '').length < 6) { toast(`फोन नंबर चुकीचा वाटतो: ${v} / This phone number looks wrong.`, 'err'); return; }
+    }
+    const btn = document.getElementById('stSave'); btn.disabled = true;
+    try {
+      const data = Object.fromEntries(Object.entries(d).filter(([k]) => k !== '_saved'));
+      await db.saveSiteContent(data);
+      siteDirty = false; d._saved = true;
+      toast('वेबसाइटवरील मजकूर जतन झाला. / Website text saved.'); redraw();
+    } catch (ex) { toast(ex.message, 'err'); btn.disabled = false; }
+  };
+  const reset = document.getElementById('stReset');
+  if (reset) reset.onclick = async () => {
+    if (!confirm('तुम्ही केलेले सर्व बदल काढून वेबसाइटवर मूळ मजकूर परत आणायचा का? / Remove all your changes and show the original text?')) return;
+    try { await db.resetSiteContent(); siteDraft = null; siteDirty = false; toast('मूळ मजकूर परत आला. / Original text restored.'); redraw(); }
+    catch (ex) { toast(ex.message, 'err'); }
+  };
+}
+
+// ---------------------------------------------------------------------
 //  वेबसाइट: photo gallery and downloadable forms on the public website
 // The school's own photos that ship with the website (images/school). Staff can bring them into the
 // gallery once, after which they can be deleted, hidden, moved or re-captioned like any upload.
@@ -1693,7 +1798,8 @@ async function renderWebsite() {
   const hero = heroes[0];
   app.innerHTML = `
     <div class="page-head"><h1>वेबसाइट<small>Photos, news and downloads on the public website</small></h1>
-      <div class="actions"><a class="btn ghost" href="../#school" target="_blank" rel="noopener">वेबसाइट पहा ↗ <small>View website</small></a></div></div>
+      <div class="actions">${isAdmin() ? '<a class="btn" href="#/site-text">✏️ वेबसाइटवरील मजकूर बदला <small>Edit website text, numbers, address</small></a>' : ''}
+        <a class="btn ghost" href="../#school" target="_blank" rel="noopener">वेबसाइट पहा ↗ <small>View website</small></a></div></div>
 
     <section class="card web-hero">
       <h2>वेबसाइटवरील मुख्य फोटो<small>Big photo at the top of the website</small></h2>
@@ -1926,7 +2032,7 @@ async function renderWebsite() {
 // ---------------------------------------------------------------------
 //  नोंदी: activity log (admin only)
 // ---------------------------------------------------------------------
-const ENTITY = { students: 'विद्यार्थी', marks: 'गुण', student_documents: 'कागदपत्र', gallery: 'गॅलरी', news: 'बातमी', downloads: 'डाउनलोड' };
+const ENTITY = { site_content: 'वेबसाइट मजकूर', students: 'विद्यार्थी', marks: 'गुण', student_documents: 'कागदपत्र', gallery: 'गॅलरी', news: 'बातमी', downloads: 'डाउनलोड' };
 const ACTION = { insert: ['नवीन', 'green'], update: ['बदल', ''], delete: ['हटवले', 'red'] };
 const fieldLabel = k => ALL_FIELDS.find(f => f.key === k)?.mr || { section: 'विभाग', marks_obtained: 'गुण', published: 'दाखवणे', caption_mr: 'मथळा', caption_en: 'caption', status: 'स्थिती' }[k] || k;
 const activityState = { entity: '', q: '' };

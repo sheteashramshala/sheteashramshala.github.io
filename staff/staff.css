@@ -426,3 +426,28 @@ table.apps tbody tr:hover, table.apps tbody tr:focus { background: var(--tint); 
 .web-hero-row > div { flex: 1 1 260px; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
 .web-hero-row p { flex-basis: 100%; margin: 0; }
 .web-hero-row label.btn { cursor: pointer; }
+
+/* वेबसाइट मजकूर editor */
+.st-jump { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; position: sticky; top: 0; z-index: 5; background: var(--cream); padding: .5rem 0; }
+.st-jump a { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 999px; font-size: .9rem; text-decoration: none; background: #fff; }
+.st-sec { scroll-margin-top: 4rem; }
+.st-field { display: block; margin: 0 0 .8rem; }
+.st-field > span { display: block; font-weight: 600; margin-bottom: .25rem; }
+.st-field > span small { font-weight: 400; color: var(--muted, #6b5a50); }
+.st-bi { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.st-bi textarea, .st-bi input, .st-field > input, .st-field > select { width: 100%; }
+.st-list { margin: 1rem 0 1.2rem; }
+.st-list h3 { margin: 0 0 .5rem; }
+.st-row { display: grid; grid-template-columns: 2rem 1fr auto; gap: .6rem; align-items: start; padding: .7rem; border: 1px solid var(--line); border-radius: 10px; margin-bottom: .5rem; background: #fff; }
+.st-num { font-weight: 700; color: var(--muted, #6b5a50); padding-top: 1.7rem; text-align: center; }
+.st-row-fields { display: flex; flex-wrap: wrap; gap: 0 .8rem; }
+.st-row-fields .st-field { flex: 1 1 320px; margin-bottom: .3rem; }
+.st-row-fields .st-short { flex: 0 1 200px; }
+.st-row-btns { display: flex; gap: .3rem; padding-top: 1.5rem; }
+.st-save { position: sticky; bottom: 0; display: flex; gap: .8rem; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding: .8rem 1rem; margin-top: 1rem; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 -4px 16px rgba(42, 29, 23, .08); z-index: 5; }
+.st-state { margin-right: auto; color: var(--muted, #6b5a50); }
+@media (max-width: 640px) {
+  .st-bi { grid-template-columns: 1fr; }
+  .st-row { grid-template-columns: 1fr; }
+  .st-num, .st-row-btns { padding-top: 0; text-align: left; }
+}

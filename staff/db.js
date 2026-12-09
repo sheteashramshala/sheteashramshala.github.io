@@ -1,5 +1,5 @@
 // Data layer: Supabase when configured, otherwise a demo store in this browser.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, isVideo, posterPath, videoExt } from './config.js?v=20261209202043';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, isVideo, posterPath, videoExt } from './config.js?v=20261209225204';
 
 export const DEMO = !SUPABASE_URL || SUPABASE_URL.startsWith('YOUR_');
 
@@ -168,6 +168,10 @@ async function supabaseBackend() {
       await run(sb.from('gallery').delete().eq('id', item.id));
       await sb.storage.from('public-site').remove(isVideo(item.file_path) ? [item.file_path, posterPath(item.file_path)] : [item.file_path]);
     },
+    // Website text edited by the admin: one row (slot 'main'); null means the website shows its built-in text.
+    async getSiteContent() { return (await run(sb.from('site_content').select('data').eq('slot', 'main').maybeSingle()))?.data || null; },
+    saveSiteContent: data => run(sb.from('site_content').upsert({ slot: 'main', data, updated_at: new Date().toISOString() }, { onConflict: 'slot' })),
+    resetSiteContent: () => run(sb.from('site_content').delete().eq('slot', 'main')),
     listDownloads: () => run(sb.from('downloads').select('*').order('created_at', { ascending: false })),
     async addDownload(blob, fileName, title_mr, title_en) {
       const path = `downloads/${crypto.randomUUID()}.pdf`;
@@ -420,6 +424,9 @@ function demoBackend() {
       if (isVideo(item.file_path)) localStorage.removeItem('demo_file_' + posterPath(item.file_path));
       log('delete', 'gallery', item.id, null, item.caption_mr || 'फोटो');
     },
+    async getSiteContent() { return JSON.parse(localStorage.getItem('demo_site_content') || 'null'); },
+    async saveSiteContent(data) { keep('demo_site_content', JSON.stringify(data)); log('update', 'site_content', null, null, 'वेबसाइट मजकूर'); },
+    async resetSiteContent() { localStorage.removeItem('demo_site_content'); log('delete', 'site_content', null, null, 'वेबसाइट मजकूर'); },
     async listDownloads() { return load(KEY_DL).sort((a, b) => b.created_at.localeCompare(a.created_at)); },
     async addDownload(blob, fileName, title_mr, title_en) {
       demoSize(blob);
