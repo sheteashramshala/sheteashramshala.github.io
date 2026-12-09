@@ -78,3 +78,10 @@ export const GALLERY_SECTIONS = [
   { key: 'dining', mr: 'भोजनगृह', en: 'Dining hall' },
   { key: 'activities', mr: 'खेळ व उपक्रम', en: 'Sports & activities' },
 ];
+
+// Videos in the website gallery. Files are stored as gallery/<id>.mp4 (or .webm/.mov),
+// with a cover picture saved next to them as gallery/<id>-poster.jpg.
+export const VIDEO_MAX_MB = 50;   // Supabase's free plan accepts files up to 50 MB
+export const isVideo = path => /\.(mp4|webm|mov)$/i.test(path || '');
+export const posterPath = path => path.replace(/\.(mp4|webm|mov)$/i, '-poster.jpg');
+export const videoExt = file => ({ 'video/webm': 'webm', 'video/quicktime': 'mov' })[file.type] || 'mp4';

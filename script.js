@@ -171,16 +171,20 @@ async function loadSiteContent() {
     ['dining', 'भोजनालय (मेस)', 'Dining & mess'],
     ['washroom', 'स्वच्छतागृह', 'Washrooms'],
     ['activities', 'खेळ व उपक्रम', 'Sports & activities'],
+    ['videos', 'व्हिडिओ', 'Videos'],
   ];
 
-  const urls = await Promise.all(gallery.map(g => fileUrl(g.file_path)));
-  gallery.forEach((g, i) => { g.url = g.thumb = urls[i]; });
+  // A video shows its cover picture in the grid and plays only when opened, so visitors download it only if they watch it.
+  await Promise.all(gallery.map(async g => {
+    g.url = g.thumb = await fileUrl(g.file_path);
+    if (config.isVideo(g.file_path)) { g.video = g.url; g.url = g.thumb = await fileUrl(config.posterPath(g.file_path)); }
+  }));
   // Every photo comes from the staff gallery (staff area → वेबसाइट), in the order staff set there.
   const allPhotos = gallery.filter(g => g.url);
   let photos = allPhotos;
 
   // A newer building photo uploaded by staff replaces the one in the top window (large landscape only).
-  const heroPhoto = gallery.find(g => g.section === 'building' && g.url);
+  const heroPhoto = gallery.find(g => g.section === 'building' && g.url && !g.video);
   if (heroPhoto) {
     const probe = new Image();
     probe.onload = () => {
@@ -200,23 +204,30 @@ async function loadSiteContent() {
   };
   const tabLabel = key => { const t = TABS.find(x => x[0] === key); return t ? bi(t[1], t[2]) : ''; };
   const tabs = document.getElementById('photo-tabs');
-  const count = key => key === 'all' ? allPhotos.length : allPhotos.filter(g => g.section === key).length;
-  tabs.innerHTML = TABS.map(([key], i) => `
+  const inTab = key => key === 'all' ? allPhotos : allPhotos.filter(g => key === 'videos' ? g.video : g.section === key);
+  const count = key => inTab(key).length;
+  tabs.innerHTML = TABS.filter(([key]) => key !== 'videos' || count(key)).map(([key], i) => `
     <button type="button" role="tab" class="ptab" data-tab="${key}" aria-selected="${i === 0}">${tabLabel(key)} <small>${count(key)}</small></button>`).join('');
   const render = key => {
-    photos = key === 'all' ? allPhotos : allPhotos.filter(g => g.section === key);
+    photos = inTab(key);
     tabs.querySelectorAll('.ptab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === key)));
     grid.innerHTML = photos.length ? photos.map((g, i) => `
-    <button type="button" class="ph${i === 0 && photos.length > 2 ? ' ph-big' : ''}" data-i="${i}">
-      <img src="${escHtml(g.thumb)}" alt="${escHtml(g.caption_mr || g.caption_en || '')}" loading="lazy" decoding="async">
+    <button type="button" class="ph${i === 0 && photos.length > 2 ? ' ph-big' : ''}${g.video ? ' ph-video' : ''}" data-i="${i}">
+      <img src="${escHtml(g.thumb)}" alt="${escHtml(g.caption_mr || g.caption_en || '')}" loading="lazy" decoding="async">${g.video ? `
+      <span class="ph-play" aria-hidden="true"></span>` : ''}
       <span class="ph-label">${tabLabel(g.section) || caption(g)}</span>
     </button>`).join('') : `<p class="ph-empty">${bi('या विभागाचे फोटो लवकरच येथे दिसतील.', 'Photos of this section will appear here soon.')}</p>`;
   };
   tabs.addEventListener('click', e => { const t = e.target.closest('.ptab'); if (t) render(t.dataset.tab); });
   render('all');
+  const lbImg = lb.querySelector('img'), lbVideo = lb.querySelector('video');
+  const stopVideo = () => { lbVideo.pause(); lbVideo.removeAttribute('src'); lbVideo.load(); };
   const show = () => {
     const g = photos[pos];
-    lb.querySelector('img').src = g.url;
+    stopVideo();
+    lbImg.hidden = !!g.video; lbVideo.hidden = !g.video;
+    if (g.video) { lbVideo.poster = g.url; lbVideo.src = g.video; lbVideo.play().catch(() => {}); }
+    else lbImg.src = g.url;
     lb.querySelector('.lb-cap').innerHTML = `${caption(g)} <small>(${pos + 1}/${photos.length})</small>`;
   };
   const step = d => { pos = (pos + d + photos.length) % photos.length; show(); };
@@ -226,6 +237,7 @@ async function loadSiteContent() {
     pos = Number(b.dataset.i); show(); lb.showModal();
   });
   lb.querySelector('.lb-close').onclick = () => lb.close();
+  lb.addEventListener('close', stopVideo);
   lb.querySelector('.lb-prev').onclick = () => step(-1);
   lb.querySelector('.lb-next').onclick = () => step(1);
   lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });

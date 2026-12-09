@@ -1,5 +1,5 @@
 // Data layer: Supabase when configured, otherwise a demo store in this browser.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=20261209201258';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, isVideo, posterPath, videoExt } from './config.js?v=20261209201832';
 
 export const DEMO = !SUPABASE_URL || SUPABASE_URL.startsWith('YOUR_');
 
@@ -154,10 +154,19 @@ async function supabaseBackend() {
       if (error) throw friendlyError(error);
       return run(sb.from('gallery').insert({ file_path: path, section, caption_mr, caption_en }).select().single());
     },
+    // A video is stored as gallery/<id>.<mp4|webm|mov>, with its cover picture next to it (see posterPath).
+    async addGalleryVideo(file, poster, section, caption_mr, caption_en) {
+      const path = `gallery/${crypto.randomUUID()}.${videoExt(file)}`;
+      const up = await sb.storage.from('public-site').upload(posterPath(path), poster, { contentType: 'image/jpeg' });
+      if (up.error) throw friendlyError(up.error);
+      const { error } = await sb.storage.from('public-site').upload(path, file, { contentType: file.type || 'video/mp4' });
+      if (error) { await sb.storage.from('public-site').remove([posterPath(path)]); throw friendlyError(error); }
+      return run(sb.from('gallery').insert({ file_path: path, section, caption_mr, caption_en }).select().single());
+    },
     updateGallery: (id, fields) => run(sb.from('gallery').update(fields).eq('id', id)),
     async deleteGallery(item) {
       await run(sb.from('gallery').delete().eq('id', item.id));
-      await sb.storage.from('public-site').remove([item.file_path]);
+      await sb.storage.from('public-site').remove(isVideo(item.file_path) ? [item.file_path, posterPath(item.file_path)] : [item.file_path]);
     },
     listDownloads: () => run(sb.from('downloads').select('*').order('created_at', { ascending: false })),
     async addDownload(blob, fileName, title_mr, title_en) {
@@ -390,6 +399,16 @@ function demoBackend() {
       log('insert', 'gallery', item.id, null, caption_mr || caption_en || 'फोटो');
       return item;
     },
+    async addGalleryVideo(file, poster, section, caption_mr, caption_en) {
+      demoSize(file);
+      const item = { id: crypto.randomUUID(), created_at: new Date().toISOString(), section, caption_mr, caption_en, published: true };
+      item.file_path = `${item.id}.${videoExt(file)}`;
+      keep('demo_file_' + item.file_path, await toDataUrl(file));
+      keep('demo_file_' + posterPath(item.file_path), await toDataUrl(poster));
+      store(KEY_G, [...load(KEY_G), item]);
+      log('insert', 'gallery', item.id, null, caption_mr || caption_en || 'व्हिडिओ');
+      return item;
+    },
     async updateGallery(id, fields) {
       store(KEY_G, load(KEY_G).map(g => g.id === id ? { ...g, ...fields } : g));
       const g = load(KEY_G).find(x => x.id === id);
@@ -398,6 +417,7 @@ function demoBackend() {
     async deleteGallery(item) {
       store(KEY_G, load(KEY_G).filter(g => g.id !== item.id));
       localStorage.removeItem('demo_file_' + item.file_path);
+      if (isVideo(item.file_path)) localStorage.removeItem('demo_file_' + posterPath(item.file_path));
       log('delete', 'gallery', item.id, null, item.caption_mr || 'फोटो');
     },
     async listDownloads() { return load(KEY_DL).sort((a, b) => b.created_at.localeCompare(a.created_at)); },

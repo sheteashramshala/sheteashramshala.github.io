@@ -1,9 +1,9 @@
-import { db, DEMO } from './db.js?v=20261209201258';
-import { SCHOOL, EXAMS, SUBJECTS, DOC_TYPES, GRADE_BANDS, GALLERY_SECTIONS } from './config.js?v=20261209201258';
-import { SECTIONS, ALL_FIELDS, CATEGORIES, APPLY_SECTIONS } from './fields.js?v=20261209201258';
-import { isValidEmail, MESSAGES } from './validate.js?v=20261209201258';
-import { inputFor } from './inputs.js?v=20261209201258';
-import { dateInWords, gradeInWords, nextLcNo } from './dakhla.js?v=20261209201258';
+import { db, DEMO } from './db.js?v=20261209201832';
+import { SCHOOL, EXAMS, SUBJECTS, DOC_TYPES, GRADE_BANDS, GALLERY_SECTIONS, VIDEO_MAX_MB, isVideo, posterPath } from './config.js?v=20261209201832';
+import { SECTIONS, ALL_FIELDS, CATEGORIES, APPLY_SECTIONS } from './fields.js?v=20261209201832';
+import { isValidEmail, MESSAGES } from './validate.js?v=20261209201832';
+import { inputFor } from './inputs.js?v=20261209201832';
+import { dateInWords, gradeInWords, nextLcNo } from './dakhla.js?v=20261209201832';
 
 const app = document.getElementById('app');
 const bar = document.getElementById('bar');
@@ -110,6 +110,30 @@ function resizeImage(file, max = 480) {
     };
     img.onerror = () => reject(new Error('हा फोटो उघडता आला नाही. / This photo could not be opened.'));
     img.src = URL.createObjectURL(file);
+  });
+}
+
+// Check that a video plays in this browser and take a cover picture from it (JPEG, max 1280px wide).
+function videoPoster(file) {
+  return new Promise((resolve, reject) => {
+    const v = document.createElement('video');
+    const url = URL.createObjectURL(file);
+    const fail = () => { URL.revokeObjectURL(url); reject(new Error('हा व्हिडिओ उघडत नाही. फोनवरील साधा MP4 व्हिडिओ निवडा. / This video cannot be played. Choose an ordinary MP4 video.')); };
+    const timer = setTimeout(fail, 20000);
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.onerror = () => { clearTimeout(timer); fail(); };
+    v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 0) / 2); };
+    v.onseeked = () => {
+      clearTimeout(timer);
+      if (!v.videoWidth) return fail();
+      const scale = Math.min(1, 1280 / v.videoWidth);
+      const c = document.createElement('canvas');
+      c.width = Math.round(v.videoWidth * scale); c.height = Math.round(v.videoHeight * scale);
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? resolve(b) : fail(), 'image/jpeg', 0.82);
+    };
+    v.src = url;
   });
 }
 
@@ -1687,12 +1711,27 @@ async function renderWebsite() {
         <input name="caption_en" maxlength="200" placeholder="Caption (English, optional)">
         <button class="btn" type="submit">फोटो टाका / Add photos</button>
       </form>
+      <h3 class="web-sec-head">व्हिडिओ टाका <small>Add a video of a school activity</small></h3>
+      <p class="muted small">एक व्हिडिओ ${VIDEO_MAX_MB} MB पर्यंत (साधारण १–२ मिनिटे). व्हिडिओ मोठा असेल तर तो आधी WhatsApp वर स्वतःला पाठवा आणि तिथून सेव्ह करून टाका; त्याने तो लहान होतो.
+        <small>Up to ${VIDEO_MAX_MB} MB per video (about 1–2 minutes). If it is bigger, send it to yourself on WhatsApp first and save that copy; WhatsApp makes it smaller.</small></p>
+      <form class="web-upload" id="vForm">
+        <label class="web-section">वेबसाइटवरील विभाग / Section on the website
+          <select name="section" required>
+            ${GALLERY_SECTIONS.map(g => `<option value="${g.key}" ${g.key === 'activities' ? 'selected' : ''}>${g.mr} / ${g.en}</option>`).join('')}
+          </select></label>
+        <input type="file" name="file" accept="video/mp4,video/webm,video/quicktime,video/*" required aria-label="व्हिडिओ / Video">
+        <input name="caption_mr" maxlength="200" placeholder="मथळा (मराठी), उदा. स्वातंत्र्य दिन कवायत">
+        <input name="caption_en" maxlength="200" placeholder="Caption (English, optional)">
+        <button class="btn" type="submit">व्हिडिओ टाका / Add video</button>
+      </form>
       ${GALLERY_SECTIONS.map(sec => {
         const items = gallery.filter(g => (g.section || 'activities') === sec.key);
-        return `<h3 class="web-sec-head">${sec.mr} <small>${sec.en} · ${items.length} फोटो</small></h3>
+        return `<h3 class="web-sec-head">${sec.mr} <small>${sec.en} · ${items.length} फोटो/व्हिडिओ</small></h3>
       <div class="web-grid">${items.length ? items.map(g => `
         <figure class="web-item ${g.published ? '' : 'hidden-item'}" data-id="${esc(g.id)}">
-          <img src="${esc(db.publicUrl(g.file_path))}" alt="" loading="lazy">
+          ${isVideo(g.file_path)
+            ? `<video src="${esc(db.publicUrl(g.file_path))}" poster="${esc(db.publicUrl(posterPath(g.file_path)))}" controls preload="none" playsinline></video>`
+            : `<img src="${esc(db.publicUrl(g.file_path))}" alt="" loading="lazy">`}
           <select class="sec" aria-label="विभाग / Section">${GALLERY_SECTIONS.map(x => `<option value="${x.key}" ${x.key === sec.key ? 'selected' : ''}>${x.mr}</option>`).join('')}</select>
           <input class="cap" data-k="caption_mr" value="${esc(g.caption_mr)}" placeholder="मथळा (मराठी)" maxlength="200">
           <input class="cap" data-k="caption_en" value="${esc(g.caption_en)}" placeholder="Caption (English)" maxlength="200">
@@ -1769,6 +1808,19 @@ async function renderWebsite() {
       toast('फोटो वेबसाइटवर टाकले. / Photos added.'); renderWebsite();
     } catch (ex) { toast(ex.message, 'err'); busy(f, false); }
   };
+  document.getElementById('vForm').onsubmit = async e => {
+    e.preventDefault(); const f = e.target; const file = f.file.files[0];
+    const btn = f.querySelector('button');
+    try {
+      if (!file || !file.type.startsWith('video/')) throw new Error('व्हिडिओ फाइल निवडा. / Choose a video file.');
+      if (file.size > VIDEO_MAX_MB * 1024 * 1024) throw new Error(`हा व्हिडिओ ${Math.round(file.size / 1048576)} MB आहे; ${VIDEO_MAX_MB} MB पर्यंतच चालतो. तो WhatsApp वर स्वतःला पाठवून लहान करा किंवा छोटा भाग टाका. / This video is ${Math.round(file.size / 1048576)} MB; the limit is ${VIDEO_MAX_MB} MB.`);
+      busy(f, true); btn.textContent = 'तपासत आहे… / Checking…';
+      const poster = await videoPoster(file);
+      btn.textContent = `अपलोड होत आहे (${Math.round(file.size / 1048576)} MB)… पान बंद करू नका / Uploading, keep this page open`;
+      await db.addGalleryVideo(file, poster, f.section.value, f.caption_mr.value.trim() || null, f.caption_en.value.trim() || null);
+      toast('व्हिडिओ वेबसाइटवर टाकला. / Video added.'); renderWebsite();
+    } catch (ex) { toast(ex.message, 'err'); busy(f, false); btn.textContent = 'व्हिडिओ टाका / Add video'; }
+  };
   document.getElementById('dForm').onsubmit = async e => {
     e.preventDefault(); const f = e.target; const file = f.file.files[0]; busy(f, true);
     try {
@@ -1790,7 +1842,7 @@ async function renderWebsite() {
       try { await db.updateGallery(id, { published: e.target.checked }); fig.classList.toggle('hidden-item', !e.target.checked); } catch (ex) { toast(ex.message, 'err'); }
     };
     fig.querySelector('.g-del').onclick = async () => {
-      if (!confirm('हा फोटो हटवायचा का? / Delete this photo?')) return;
+      if (!confirm(isVideo(item.file_path) ? 'हा व्हिडिओ हटवायचा का? / Delete this video?' : 'हा फोटो हटवायचा का? / Delete this photo?')) return;
       try { await db.deleteGallery(item); renderWebsite(); } catch (ex) { toast(ex.message, 'err'); }
     };
   });
