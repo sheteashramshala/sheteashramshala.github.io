@@ -13,7 +13,7 @@ export const SUPABASE_ANON_KEY = 'sb_publishable_DpyZIwF2cLQsIA5KWafPpg_UoWNnEVl
 // 2) Letterhead details printed on the admission form.
 export const SCHOOL = {
   name: 'कै. सौ. शकुंतलाबाई शेटे प्राथमिक आश्रमशाळा, अंजनगाव (खे)',
-  place: 'मु. पो. उपळाई बु॥, ता. माढा, जि. सोलापूर',
+  place: 'ता. माढा, जि. सोलापूर',   // the name above already ends with अंजनगाव (खे)
   sanstha: 'श्री नंदिकेश्वर बहुउद्देशिय ग्रामीण विकास संस्था, उपळाई बु॥ संचालित',
   approval: 'शासन मान्यता आदेश क्र. विभशा-११९७/प्र.क्र.१८२/मावक-६, दि. १९ मे १९९९',
   udise: '27300401006',
